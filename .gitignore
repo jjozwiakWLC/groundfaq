@@ -1,0 +1,14 @@
+node_modules/
+.next/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.DS_Store
+.superpowers/
+*.log
+coverage/
+.turbo/
+.vercel/
+docker/data/
