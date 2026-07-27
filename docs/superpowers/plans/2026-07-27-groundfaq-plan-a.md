@@ -1,14 +1,14 @@
-# TrustReply Sub-project 1 — Implementation Plan (Plan A: Foundation + Answer Loop)
+# GroundFAQ Sub-project 1 — Implementation Plan (Plan A: Foundation + Answer Loop)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship a working TrustReply vertical slice: sign up → add URL/PDF → indexed knowledge → widget answers with citations + strict statuses + lead capture on `unknown`.
+**Goal:** Ship a working GroundFAQ vertical slice: sign up → add URL/PDF → indexed knowledge → widget answers with citations + strict statuses + lead capture on `unknown`.
 
 **Architecture:** Next.js App Router on Vercel; Postgres+pgvector via Drizzle; Redis+BullMQ worker in Docker for crawl/embed; OpenAI (abstracted) for embeddings/chat; Auth.js; public widget script calling `/api/v1/chat`.
 
 **Tech Stack:** TypeScript, Next.js 15, Auth.js (NextAuth v5), Drizzle ORM, PostgreSQL 16 + pgvector, Redis, BullMQ, Vitest, Playwright (smoke), Stripe (Plan B), next-intl (EN/PL).
 
-**Spec:** `docs/superpowers/specs/2026-07-27-trustreply-design.md`
+**Spec:** `docs/superpowers/specs/2026-07-27-groundfaq-design.md`
 
 **Plan series (do not mix into this file mid-flight):**
 - **Plan A (this file):** foundation + ingest + answer engine + widget + basic dashboard + public demo landing
@@ -93,15 +93,15 @@
 ```json
 // package.json
 {
-  "name": "trustreply",
+  "name": "groundfaq",
   "private": true,
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "dev": "pnpm --filter @trustreply/web dev",
-    "dev:worker": "pnpm --filter @trustreply/worker dev",
+    "dev": "pnpm --filter @groundfaq/web dev",
+    "dev:worker": "pnpm --filter @groundfaq/worker dev",
     "test": "pnpm -r test",
-    "db:generate": "pnpm --filter @trustreply/db generate",
-    "db:migrate": "pnpm --filter @trustreply/db migrate",
+    "db:generate": "pnpm --filter @groundfaq/db generate",
+    "db:migrate": "pnpm --filter @groundfaq/db migrate",
     "build": "pnpm -r build"
   }
 }
@@ -122,9 +122,9 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_USER: trustreply
-      POSTGRES_PASSWORD: trustreply
-      POSTGRES_DB: trustreply
+      POSTGRES_USER: groundfaq
+      POSTGRES_PASSWORD: groundfaq
+      POSTGRES_DB: groundfaq
     ports:
       - "5432:5432"
     volumes:
@@ -138,7 +138,7 @@ services:
 - [ ] **Step 3: Write `.env.example`**
 
 ```bash
-DATABASE_URL=postgresql://trustreply:trustreply@localhost:5432/trustreply
+DATABASE_URL=postgresql://groundfaq:groundfaq@localhost:5432/groundfaq
 REDIS_URL=redis://localhost:6379
 AUTH_SECRET=replace-me-with-long-random
 AUTH_URL=http://localhost:3000
@@ -159,7 +159,7 @@ Expected: `postgres` and `redis` healthy/up.
 
 ```bash
 git add package.json pnpm-workspace.yaml docker-compose.yml .env.example README.md .gitignore
-git commit -m "chore: scaffold TrustReply pnpm monorepo and local Docker infra"
+git commit -m "chore: scaffold GroundFAQ pnpm monorepo and local Docker infra"
 ```
 
 ---
@@ -177,7 +177,7 @@ git commit -m "chore: scaffold TrustReply pnpm monorepo and local Docker infra"
 
 - [ ] **Step 1: Add package deps**
 
-`packages/db/package.json` name `@trustreply/db`, deps: `drizzle-orm`, `postgres`; devDeps: `drizzle-kit`, `typescript`, `vitest`.
+`packages/db/package.json` name `@groundfaq/db`, deps: `drizzle-orm`, `postgres`; devDeps: `drizzle-kit`, `typescript`, `vitest`.
 
 - [ ] **Step 2: Write tenancy schema**
 
@@ -243,7 +243,7 @@ Expected: tables exist in local Postgres.
 - [ ] **Step 6: Commit**
 
 ```bash
-git commit -m "feat(db): add multi-tenant TrustReply schema with pgvector chunks"
+git commit -m "feat(db): add multi-tenant GroundFAQ schema with pgvector chunks"
 ```
 
 ---
@@ -279,7 +279,7 @@ describe("chunkText", () => {
 
 - [ ] **Step 2: Run test — expect FAIL**
 
-Run: `pnpm --filter @trustreply/answer-engine test`
+Run: `pnpm --filter @groundfaq/answer-engine test`
 
 - [ ] **Step 3: Implement `chunkText`**
 
@@ -370,7 +370,7 @@ git commit -m "feat(answer-engine): chunking, sufficiency gates, and citations"
 pnpm create next-app@latest apps/web --typescript --eslint --app --src-dir=false --tailwind --import-alias "@/*" --use-pnpm
 ```
 
-Add deps: `next-auth@beta`, `@auth/drizzle-adapter` (or credentials-only with Drizzle users), `drizzle-orm`, `postgres`, `next-intl`, `@trustreply/db`.
+Add deps: `next-auth@beta`, `@auth/drizzle-adapter` (or credentials-only with Drizzle users), `drizzle-orm`, `postgres`, `next-intl`, `@groundfaq/db`.
 
 - [ ] **Step 2: Auth config — credentials + register creates tenant**
 
@@ -385,7 +385,7 @@ On register:
 ```ts
 // apps/web/lib/tenancy.ts
 import { db } from "@/lib/db";
-import { memberships } from "@trustreply/db";
+import { memberships } from "@groundfaq/db";
 import { and, eq } from "drizzle-orm";
 
 export async function requireMembership(userId: string, tenantId: string) {
@@ -528,7 +528,7 @@ Public body: `{ widgetKey, message, conversationId? }`
 Resolve agent by `widgetKey` → create/load conversation → retrieve → `assessSufficiency` → if unknown, return status without LLM inventing → else generate with system prompt:
 
 ```
-You are TrustReply for this business. Answer ONLY using the provided sources.
+You are GroundFAQ for this business. Answer ONLY using the provided sources.
 If sources are insufficient, say you do not know.
 Never invent prices, dates, or policies.
 Return concise answer text; citations are attached separately by the server.
@@ -567,9 +567,9 @@ git commit -m "feat: hybrid RAG chat API with confirmed/partial/unknown statuses
 Script tag:
 ```html
 <script
-  src="https://app.trustreply.local/widget.js"
+  src="https://app.groundfaq.local/widget.js"
   data-widget-key="wk_xxx"
-  data-api-base="https://app.trustreply.local"
+  data-api-base="https://app.groundfaq.local"
   async></script>
 ```
 

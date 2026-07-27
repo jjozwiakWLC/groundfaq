@@ -1,8 +1,8 @@
-# TrustReply — Design Spec (Podprojekt 1)
+# GroundFAQ — Design Spec (Podprojekt 1)
 
 **Date:** 2026-07-27  
 **Status:** Draft for user review  
-**Working name:** TrustReply (pending domain check)  
+**Working name:** GroundFAQ (temporary; was TrustReply — domains too expensive; pending domain check for groundfaq.com/.io/.app)  
 **Codename / repo:** chatbotex
 
 ## 1. Goal
@@ -26,7 +26,7 @@ Long-term vision (out of this sub-project, ordered later): helpdesk/inbox → Wh
 | Jobs | Separate Docker worker (not Vercel-only) + queue |
 | Billing | Stripe in v1 (Free / Starter / Growth) |
 | Validation reality | No warm lead list; landing + public demo + outbound/inbound from scratch |
-| Product name | TrustReply (temporary) |
+| Product name | GroundFAQ (temporary; was TrustReply) |
 
 ## 3. Product promise
 
@@ -155,7 +155,7 @@ Visitor-facing AI disclosure is required (EU transparency; product feature, not 
 - **App:** onboarding wizard, sources, preview Q&A, settings, conversations, leads, gaps, contradictions, health, evals, billing
 - **Widget:** lightweight, accessible; answer status; expandable citations; lead form; AI disclosure
 
-Visual direction for marketing/app will follow TrustReply brand (to be set at implementation; avoid generic purple-AI clichés). Prefer clarity and “evidence” metaphor over chatbot gimmicks.
+Visual direction for marketing/app will follow GroundFAQ brand (to be set at implementation; avoid generic purple-AI clichés). Prefer clarity and “evidence” metaphor over chatbot gimmicks.
 
 ## 9. Pricing (v1 targets, PLN)
 
@@ -194,7 +194,7 @@ Usage metering: messages/conversations + pages indexed; enforce in API.
 
 ## 13. Open items (non-blocking)
 
-- Final brand domain for TrustReply
+- Final brand domain for GroundFAQ
 - Exact queue choice: Inngest vs BullMQ+Redis (default lean: Inngest on Vercel + worker where needed)
 - Auth provider: NextAuth/Auth.js vs custom magic link
 - Managed Postgres region: prefer EU if cost-comparable with Vercel
