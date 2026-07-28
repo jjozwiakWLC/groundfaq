@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { jobs, sources } from "@groundfaq/db";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -88,15 +89,28 @@ export async function POST(request: Request, { params }: RouteContext) {
     })
     .returning();
 
-  await ingestQueue.add("ingest-file", {
-    jobId: job.id,
-    sourceId: source.id,
-    agentId: agent.id,
-    tenantId: agent.tenantId,
-    filename: file.name,
-    mimeType: file.type || "application/octet-stream",
-    contentBase64: buffer.toString("base64"),
-  });
+  try {
+    await ingestQueue.add("ingest-file", {
+      jobId: job.id,
+      sourceId: source.id,
+      agentId: agent.id,
+      tenantId: agent.tenantId,
+      filename: file.name,
+      mimeType: file.type || "application/octet-stream",
+      contentBase64: buffer.toString("base64"),
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "queue_enqueue_failed";
+    await db
+      .update(jobs)
+      .set({ status: "failed", error: message, updatedAt: new Date() })
+      .where(eq(jobs.id, job.id));
+    await db
+      .update(sources)
+      .set({ status: "error", errorMessage: message, updatedAt: new Date() })
+      .where(eq(sources.id, source.id));
+    return NextResponse.json({ error: "queue_unavailable" }, { status: 503 });
+  }
 
   return NextResponse.json({ source }, { status: 201 });
 }

@@ -12,6 +12,11 @@ import {
   markSourceCrawled,
   setSourceStatus,
 } from "../lib/jobs-tracking";
+import { assertUrlAllowed } from "../lib/ssrf";
+import {
+  assertJobContext,
+  tenancyScope,
+} from "../lib/validate-job-context";
 
 export type CrawlJobData = {
   jobId: string;
@@ -40,9 +45,20 @@ type DiscoveredPage = { url: string; html?: string };
  */
 export async function runCrawl(data: CrawlJobData): Promise<CrawlResult> {
   const { jobId, sourceId, agentId, tenantId, url } = data;
+  const scope = tenancyScope(tenantId, agentId);
 
-  await markJobRunning(jobId);
-  await setSourceStatus(sourceId, "crawling");
+  try {
+    await assertJobContext({ jobId, tenantId, agentId, type: "crawl", sourceId });
+    assertUrlAllowed(url);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await markJobFailed(jobId, message, scope);
+    await setSourceStatus(sourceId, "error", scope, message);
+    throw err;
+  }
+
+  await markJobRunning(jobId, scope);
+  await setSourceStatus(sourceId, "crawling", scope);
 
   try {
     const pages = await discoverPages(url);
@@ -83,7 +99,7 @@ export async function runCrawl(data: CrawlJobData): Promise<CrawlResult> {
       throw new Error("Crawl found pages but none contained extractable text");
     }
 
-    await markSourceCrawled(sourceId);
+    await markSourceCrawled(sourceId, scope);
 
     for (const documentId of embeddableDocumentIds) {
       await enqueueEmbedJob({ tenantId, agentId, sourceId, documentId });
@@ -92,15 +108,15 @@ export async function runCrawl(data: CrawlJobData): Promise<CrawlResult> {
     if (embeddableDocumentIds.length === 0) {
       // Nothing new to embed (e.g. re-crawl with unchanged content) — flip
       // to `ready` immediately if every chunk already has an embedding.
-      await finalizeSourceIfFullyEmbedded(sourceId);
+      await finalizeSourceIfFullyEmbedded(sourceId, scope);
     }
 
-    await markJobCompleted(jobId);
+    await markJobCompleted(jobId, scope);
     return { pagesCrawled, documentsIngested };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    await markJobFailed(jobId, message);
-    await setSourceStatus(sourceId, "error", message);
+    await markJobFailed(jobId, message, scope);
+    await setSourceStatus(sourceId, "error", scope, message);
     throw err;
   }
 }

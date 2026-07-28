@@ -9,6 +9,7 @@ import {
   markJobRunning,
   setSourceStatus,
 } from "../lib/jobs-tracking";
+import { assertJobContext, tenancyScope } from "../lib/validate-job-context";
 
 export type EmbedJobData = {
   jobId: string;
@@ -32,9 +33,26 @@ const BATCH_SIZE = 100;
  * leaving the source stuck in `crawling`.
  */
 export async function runEmbed(data: EmbedJobData): Promise<EmbedResult> {
-  const { jobId, sourceId, documentId } = data;
+  const { jobId, sourceId, documentId, tenantId, agentId } = data;
+  const scope = tenancyScope(tenantId, agentId);
 
-  await markJobRunning(jobId);
+  try {
+    await assertJobContext({
+      jobId,
+      tenantId,
+      agentId,
+      type: "embed",
+      sourceId,
+      documentId,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await markJobFailed(jobId, message, scope);
+    await setSourceStatus(sourceId, "error", scope, message);
+    throw err;
+  }
+
+  await markJobRunning(jobId, scope);
 
   try {
     const apiKey = process.env.OPENAI_API_KEY;
@@ -47,7 +65,14 @@ export async function runEmbed(data: EmbedJobData): Promise<EmbedResult> {
     const pending = await db
       .select({ id: chunks.id, content: chunks.content })
       .from(chunks)
-      .where(and(eq(chunks.documentId, documentId), isNull(chunks.embedding)));
+      .where(
+        and(
+          eq(chunks.documentId, documentId),
+          eq(chunks.tenantId, tenantId),
+          eq(chunks.agentId, agentId),
+          isNull(chunks.embedding)
+        )
+      );
 
     const openai = new OpenAI({ apiKey });
     let embedded = 0;
@@ -69,18 +94,24 @@ export async function runEmbed(data: EmbedJobData): Promise<EmbedResult> {
         await db
           .update(chunks)
           .set({ embedding, updatedAt: new Date() })
-          .where(eq(chunks.id, batch[j].id));
+          .where(
+            and(
+              eq(chunks.id, batch[j].id),
+              eq(chunks.tenantId, tenantId),
+              eq(chunks.agentId, agentId)
+            )
+          );
         embedded += 1;
       }
     }
 
-    await markJobCompleted(jobId);
-    await finalizeSourceIfFullyEmbedded(sourceId);
+    await markJobCompleted(jobId, scope);
+    await finalizeSourceIfFullyEmbedded(sourceId, scope);
     return { embedded };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    await markJobFailed(jobId, message);
-    await setSourceStatus(sourceId, "error", message);
+    await markJobFailed(jobId, message, scope);
+    await setSourceStatus(sourceId, "error", scope, message);
     throw err;
   }
 }

@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { AgentAccessError, getAgentForMember } from "@/lib/agents";
 import { crawlQueue } from "@/lib/queues";
+import { isBlockedUrl } from "@/lib/ssrf";
 
 type RouteContext = { params: Promise<{ agentId: string }> };
 
@@ -68,6 +69,10 @@ export async function POST(request: Request, { params }: RouteContext) {
   }
   const { url } = parsed.data;
 
+  if (isBlockedUrl(url)) {
+    return NextResponse.json({ error: "url_not_allowed" }, { status: 400 });
+  }
+
   const [source] = await db
     .insert(sources)
     .values({
@@ -90,13 +95,26 @@ export async function POST(request: Request, { params }: RouteContext) {
     })
     .returning();
 
-  await crawlQueue.add("crawl", {
-    jobId: job.id,
-    sourceId: source.id,
-    agentId: agent.id,
-    tenantId: agent.tenantId,
-    url,
-  });
+  try {
+    await crawlQueue.add("crawl", {
+      jobId: job.id,
+      sourceId: source.id,
+      agentId: agent.id,
+      tenantId: agent.tenantId,
+      url,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "queue_enqueue_failed";
+    await db
+      .update(jobs)
+      .set({ status: "failed", error: message, updatedAt: new Date() })
+      .where(eq(jobs.id, job.id));
+    await db
+      .update(sources)
+      .set({ status: "error", errorMessage: message, updatedAt: new Date() })
+      .where(eq(sources.id, source.id));
+    return NextResponse.json({ error: "queue_unavailable" }, { status: 503 });
+  }
 
   return NextResponse.json({ source }, { status: 201 });
 }

@@ -10,6 +10,7 @@ import {
   markSourceCrawled,
   setSourceStatus,
 } from "../lib/jobs-tracking";
+import { assertJobContext, tenancyScope } from "../lib/validate-job-context";
 
 export type IngestFileJobData = {
   jobId: string;
@@ -32,12 +33,22 @@ export type IngestFileResult = { documentId: string | null };
 
 export async function runIngestFile(data: IngestFileJobData): Promise<IngestFileResult> {
   const { jobId, sourceId, agentId, tenantId, filename, mimeType } = data;
+  const scope = tenancyScope(tenantId, agentId);
 
-  await markJobRunning(jobId);
+  try {
+    await assertJobContext({ jobId, tenantId, agentId, type: "ingest-file", sourceId });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await markJobFailed(jobId, message, scope);
+    await setSourceStatus(sourceId, "error", scope, message);
+    throw err;
+  }
+
+  await markJobRunning(jobId, scope);
   // Reuses the `crawling` status as the generic "processing" state — the
   // `sources.status` enum (pending|crawling|ready|error) predates file
   // uploads; renaming it is a nice-to-have follow-up, not a blocker.
-  await setSourceStatus(sourceId, "crawling");
+  await setSourceStatus(sourceId, "crawling", scope);
 
   try {
     const buffer = Buffer.from(data.contentBase64, "base64");
@@ -50,20 +61,20 @@ export async function runIngestFile(data: IngestFileJobData): Promise<IngestFile
     const title = filename.replace(/\.[^./]+$/, "") || filename;
     const result = await ingestDocument({ tenantId, agentId, sourceId, title, url: null, text });
 
-    await markSourceCrawled(sourceId);
+    await markSourceCrawled(sourceId, scope);
 
     if (result?.isNew && result.chunkCount > 0) {
       await enqueueEmbedJob({ tenantId, agentId, sourceId, documentId: result.documentId });
     } else {
-      await finalizeSourceIfFullyEmbedded(sourceId);
+      await finalizeSourceIfFullyEmbedded(sourceId, scope);
     }
 
-    await markJobCompleted(jobId);
+    await markJobCompleted(jobId, scope);
     return { documentId: result?.documentId ?? null };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    await markJobFailed(jobId, message);
-    await setSourceStatus(sourceId, "error", message);
+    await markJobFailed(jobId, message, scope);
+    await setSourceStatus(sourceId, "error", scope, message);
     throw err;
   }
 }
