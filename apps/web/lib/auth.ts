@@ -15,13 +15,16 @@ declare module "next-auth" {
   }
 }
 
-// `JWT` already extends `Record<string, unknown>` in @auth/core, so no
-// module augmentation is needed to stash the user id on the token.
+const authSecret = process.env.AUTH_SECRET;
+if (process.env.NODE_ENV === "production" && !authSecret) {
+  throw new Error("AUTH_SECRET is required in production");
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   // JWT sessions keep MVP auth simple: no `sessions`/`accounts` tables to
   // manage, at the cost of not being able to revoke a session server-side.
   session: { strategy: "jwt" },
+  trustHost: true,
   providers: [
     Credentials({
       credentials: {
@@ -50,9 +53,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
     session({ session, token }) {
-      if (token.id) session.user.id = token.id as string;
+      if (typeof token.id === "string") {
+        session.user.id = token.id;
+      }
       return session;
     },
   },
-  secret: process.env.AUTH_SECRET,
+  secret: authSecret,
 });

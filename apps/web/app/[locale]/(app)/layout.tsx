@@ -11,7 +11,7 @@ export default async function AppLayout({ children, params }: Props) {
   const { locale } = await params;
   const session = await auth();
 
-  if (!session?.user) {
+  if (!session?.user?.id) {
     return redirect({ href: "/login", locale });
   }
 
