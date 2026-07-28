@@ -1,9 +1,31 @@
 {
   "name": "@groundfaq/worker",
+  "version": "0.0.1",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "echo \"not ready\"",
-    "build": "echo \"no build yet\"",
-    "test": "echo \"no tests yet\""
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@groundfaq/answer-engine": "workspace:*",
+    "@groundfaq/db": "workspace:*",
+    "bullmq": "^5.81.2",
+    "cheerio": "^1.2.0",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.2",
+    "ioredis": "^5.11.1",
+    "mammoth": "^1.12.0",
+    "openai": "^7.0.0",
+    "pdf-parse": "^2.4.5",
+    "postgres": "^3.4.9"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
   }
 }

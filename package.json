@@ -8,6 +8,10 @@
     "test": "pnpm -r test",
     "db:generate": "pnpm --filter @groundfaq/db generate",
     "db:migrate": "pnpm --filter @groundfaq/db migrate",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "smoke:crawl": "tsx scripts/smoke-crawl.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.1"
   }
 }

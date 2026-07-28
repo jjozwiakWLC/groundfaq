@@ -41,12 +41,31 @@ Visit `http://localhost:3000` — it redirects into `/en` (or `/pl`) and to `/lo
 depending on whether you're signed in. Use `/en/register` to create a company workspace, which also
 creates a default agent with a `wk_...` widget key shown on the dashboard.
 
+### Run the worker
+
+The worker crawls URLs, parses uploaded files, and generates embeddings — it needs Postgres and
+Redis (from `docker compose up -d`) and, for embeddings, a real `OPENAI_API_KEY` in `.env`:
+
+```bash
+pnpm dev:worker
+```
+
+See `apps/worker/README.md` for the crawl/ingest/embed design and known v1 limitations (no
+robots.txt, 25-page/depth-2 crawl cap, no binary file persistence).
+
+Adding a source: `POST /api/agents/:agentId/sources` with `{ "url": "https://..." }` (requires an
+authenticated session and tenant membership) enqueues a crawl job; `POST
+/api/agents/:agentId/sources/upload` (multipart, field name `file`) accepts a PDF/DOCX/TXT and
+enqueues an ingest job. `GET /api/agents/:agentId/sources` lists an agent's sources and their
+status (`pending → crawling → ready` or `error`).
+
 ### Monorepo scripts
 
 | Script | Purpose |
 |--------|---------|
 | `pnpm dev` | Web app (Next.js, `apps/web`) |
-| `pnpm dev:worker` | Background worker (later tasks) |
+| `pnpm dev:worker` | Background worker (crawl/ingest-file/embed BullMQ processors) |
+| `pnpm smoke:crawl` | Integration smoke test: runs the crawl job against a fixture site |
 | `pnpm test` / `pnpm build` | Run across workspace packages |
 | `pnpm db:generate` / `pnpm db:migrate` | Drizzle schema |
 
@@ -54,11 +73,11 @@ creates a default agent with a `wk_...` widget key shown on the dashboard.
 
 | Path | Package |
 |------|---------|
-| `apps/web` | Next.js (App Router) web app with Auth.js credentials login/registration |
-| `apps/worker` | Background worker (coming in a later task) |
+| `apps/web` | Next.js (App Router) web app: Auth.js login/registration, Sources API |
+| `apps/worker` | BullMQ worker: crawl, file ingest (PDF/DOCX/TXT), embeddings |
 | `packages/db` | Database schema and migrations |
 | `packages/answer-engine` | Answer retrieval and generation |
 | `packages/widget` | Embeddable FAQ widget |
 
-Application code and database schema are added across tasks; crawling, the chat API, the embeddable
-widget, and billing are not implemented yet.
+Application code and database schema are added across tasks; the chat API, the embeddable widget,
+and billing are not implemented yet.
