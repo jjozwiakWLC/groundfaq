@@ -173,6 +173,8 @@ describe("hybridSearch", () => {
     expect(match).toBeDefined();
     expect(match?.vectorScore).toBeNull();
     expect(match?.ftsScore ?? 0).toBeGreaterThan(0);
+    // FTS-only chunks use full FTS rank (not 0.4×) so demo/seed can pass thresholds.
+    expect(match?.score).toBe(match?.ftsScore);
   });
 
   it("never returns chunks from a different tenant/agent", async (ctx) => {

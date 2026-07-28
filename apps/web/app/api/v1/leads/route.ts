@@ -3,6 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { agents, conversations, leads } from "@groundfaq/db";
 import { db } from "@/lib/db";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { corsPreflight, withCors } from "@/lib/cors";
 
 const leadRequestSchema = z.object({
   widgetKey: z.string().trim().min(1, "widget_key_required"),
@@ -12,6 +14,18 @@ const leadRequestSchema = z.object({
   note: z.string().trim().optional(),
 });
 
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0]?.trim() ?? "unknown";
+  }
+  return request.headers.get("x-real-ip") ?? "unknown";
+}
+
+export function OPTIONS() {
+  return corsPreflight();
+}
+
 /**
  * Public widget endpoint — resolves agent by widgetKey and stores a lead.
  * Never trust tenantId/agentId from the request body.
@@ -20,17 +34,29 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = leadRequestSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "invalid_request" },
-      { status: 400 }
+    return withCors(
+      NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "invalid_request" },
+        { status: 400 }
+      )
     );
   }
 
   const { widgetKey, conversationId, email, phone, note } = parsed.data;
 
+  const rateLimit = checkRateLimit(`leads:${widgetKey}:${getClientIp(request)}`, 20, 60_000);
+  if (!rateLimit.allowed) {
+    return withCors(
+      NextResponse.json(
+        { error: "rate_limit_exceeded", retryAfterSec: rateLimit.retryAfterSec },
+        { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSec) } }
+      )
+    );
+  }
+
   const [agent] = await db.select().from(agents).where(eq(agents.widgetKey, widgetKey)).limit(1);
   if (!agent) {
-    return NextResponse.json({ error: "agent_not_found" }, { status: 404 });
+    return withCors(NextResponse.json({ error: "agent_not_found" }, { status: 404 }));
   }
 
   const [conversation] = await db
@@ -46,7 +72,7 @@ export async function POST(request: Request) {
     .limit(1);
 
   if (!conversation) {
-    return NextResponse.json({ error: "conversation_not_found" }, { status: 404 });
+    return withCors(NextResponse.json({ error: "conversation_not_found" }, { status: 404 }));
   }
 
   const summary = note?.trim() || "Lead from widget";
@@ -64,5 +90,5 @@ export async function POST(request: Request) {
     })
     .returning({ id: leads.id });
 
-  return NextResponse.json({ id: lead.id });
+  return withCors(NextResponse.json({ id: lead.id }));
 }

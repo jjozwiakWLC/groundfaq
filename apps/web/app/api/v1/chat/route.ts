@@ -9,6 +9,7 @@ import { hybridSearch } from "@/lib/rag/hybrid-search";
 import { generateAnswer } from "@/lib/rag/answer";
 import { recordKnowledgeGap } from "@/lib/rag/knowledge-gaps";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { corsPreflight, withCors } from "@/lib/cors";
 import {
   FREE_MONTHLY_MESSAGE_LIMIT,
   isOverMessageLimit,
@@ -31,6 +32,10 @@ const chatRequestSchema = z.object({
   conversationId: z.string().uuid().optional(),
 });
 
+export function OPTIONS() {
+  return corsPreflight();
+}
+
 /**
  * Public widget endpoint — no auth beyond `widgetKey` (which is effectively
  * a per-agent public API key). Never trust `tenantId`/`agentId` from the
@@ -41,9 +46,11 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = chatRequestSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "invalid_request" },
-      { status: 400 }
+    return withCors(
+      NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "invalid_request" },
+        { status: 400 }
+      )
     );
   }
   const { widgetKey, message, conversationId } = parsed.data;
@@ -51,24 +58,28 @@ export async function POST(request: Request) {
   const rateLimitKey = `${widgetKey}:${getClientIp(request)}`;
   const rateLimit = checkRateLimit(rateLimitKey);
   if (!rateLimit.allowed) {
-    return NextResponse.json(
-      { error: "rate_limit_exceeded", retryAfterSec: rateLimit.retryAfterSec },
-      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSec) } }
+    return withCors(
+      NextResponse.json(
+        { error: "rate_limit_exceeded", retryAfterSec: rateLimit.retryAfterSec },
+        { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSec) } }
+      )
     );
   }
 
   const [agent] = await db.select().from(agents).where(eq(agents.widgetKey, widgetKey)).limit(1);
   if (!agent) {
-    return NextResponse.json({ error: "agent_not_found" }, { status: 404 });
+    return withCors(NextResponse.json({ error: "agent_not_found" }, { status: 404 }));
   }
 
   if (await isOverMessageLimit(agent.tenantId)) {
-    return NextResponse.json(
-      {
-        error: "usage_limit_exceeded",
-        message: `Free plan limit of ${FREE_MONTHLY_MESSAGE_LIMIT} messages per month reached. Upgrade to continue.`,
-      },
-      { status: 429 }
+    return withCors(
+      NextResponse.json(
+        {
+          error: "usage_limit_exceeded",
+          message: `Free plan limit of ${FREE_MONTHLY_MESSAGE_LIMIT} messages per month reached. Upgrade to continue.`,
+        },
+        { status: 429 }
+      )
     );
   }
 
@@ -86,7 +97,7 @@ export async function POST(request: Request) {
       )
       .limit(1);
     if (!existing) {
-      return NextResponse.json({ error: "conversation_not_found" }, { status: 404 });
+      return withCors(NextResponse.json({ error: "conversation_not_found" }, { status: 404 }));
     }
     conversation = existing;
   } else {
@@ -118,7 +129,7 @@ export async function POST(request: Request) {
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     console.error(`[chat] answer generation failed for agent ${agent.id}: ${reason}`);
-    return NextResponse.json({ error: "answer_unavailable" }, { status: 503 });
+    return withCors(NextResponse.json({ error: "answer_unavailable" }, { status: 503 }));
   }
 
   await db.insert(messages).values({
@@ -141,11 +152,13 @@ export async function POST(request: Request) {
     await recordKnowledgeGap({ tenantId: agent.tenantId, agentId: agent.id, message });
   }
 
-  return NextResponse.json({
-    conversationId: conversation.id,
-    status: result.status,
-    answer: result.answer,
-    citations: result.citations,
-    leadForm: result.leadForm,
-  });
+  return withCors(
+    NextResponse.json({
+      conversationId: conversation.id,
+      status: result.status,
+      answer: result.answer,
+      citations: result.citations,
+      leadForm: result.leadForm,
+    })
+  );
 }

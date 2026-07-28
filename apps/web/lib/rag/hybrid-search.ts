@@ -151,6 +151,8 @@ export async function hybridSearch(params: HybridSearchParams): Promise<HybridSe
       existing.ftsScore = normalized;
       existing.score = (existing.vectorScore ?? 0) * VECTOR_WEIGHT + normalized * FTS_WEIGHT;
     } else {
+      // FTS-only chunks (no embedding yet): use full FTS rank so demo/seed
+      // and freshly ingested docs can still pass sufficiency thresholds.
       candidates.set(row.id, {
         id: row.id,
         sourceId: row.sourceId,
@@ -162,7 +164,7 @@ export async function hybridSearch(params: HybridSearchParams): Promise<HybridSe
         url: row.url,
         vectorScore: null,
         ftsScore: normalized,
-        score: normalized * FTS_WEIGHT,
+        score: normalized,
       });
     }
   }
