@@ -1,0 +1,54 @@
+import { and, desc, eq } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
+import { leads } from "@groundfaq/db";
+import { redirect } from "@/i18n/routing";
+import { getDashboardContext } from "@/lib/dashboard-context";
+import { db } from "@/lib/db";
+
+type Props = {
+  params: Promise<{ locale: string }>;
+};
+
+export default async function LeadsPage({ params }: Props) {
+  const { locale } = await params;
+  const t = await getTranslations("Dashboard.leads");
+  const ctx = await getDashboardContext();
+
+  if (!ctx) {
+    return redirect({ href: "/login", locale });
+  }
+
+  const rows = await db
+    .select()
+    .from(leads)
+    .where(and(eq(leads.tenantId, ctx.tenantId), eq(leads.agentId, ctx.agentId)))
+    .orderBy(desc(leads.createdAt))
+    .limit(100);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold text-slate-900">{t("title")}</h1>
+        <p className="mt-1 text-sm text-slate-600">{t("description")}</p>
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="text-sm text-slate-500">{t("empty")}</p>
+      ) : (
+        <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+          {rows.map((lead) => (
+            <li key={lead.id} className="space-y-1 px-4 py-3">
+              <p className="text-sm font-medium text-slate-900">{lead.summary}</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                {lead.email ? <span>{lead.email}</span> : null}
+                {lead.phone ? <span>{lead.phone}</span> : null}
+                <span>{lead.createdAt.toLocaleString(locale)}</span>
+              </div>
+              {lead.note ? <p className="text-sm text-slate-600">{lead.note}</p> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

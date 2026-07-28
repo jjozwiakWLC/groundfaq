@@ -30,6 +30,117 @@
     "installDescription": "Paste this snippet before the closing </body> tag on your website.",
     "copySnippet": "Copy snippet",
     "copiedSnippet": "Copied!",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "nav": {
+      "overview": "Overview",
+      "sources": "Sources",
+      "conversations": "Conversations",
+      "leads": "Leads",
+      "settings": "Settings"
+    },
+    "status": {
+      "pending": "Pending",
+      "crawling": "Crawling",
+      "ready": "Ready",
+      "error": "Error",
+      "confirmed": "Confirmed",
+      "partial": "Partial",
+      "unknown": "Unknown"
+    },
+    "sources": {
+      "title": "Knowledge sources",
+      "description": "Add URLs or upload files to build your agent's knowledge base.",
+      "addUrl": "Add URL",
+      "urlPlaceholder": "https://example.com/faq",
+      "addUrlSubmit": "Add",
+      "addUrlError": "Could not add URL. Check the address and try again.",
+      "uploadFile": "Upload file",
+      "uploadHint": "PDF, DOCX, or TXT up to 10 MB.",
+      "uploadError": "Upload failed. Check the file type and size.",
+      "listTitle": "Your sources",
+      "empty": "No sources yet. Add a URL or upload a file to get started."
+    },
+    "conversations": {
+      "title": "Conversations",
+      "description": "Recent widget chats and answer confidence.",
+      "empty": "No conversations yet.",
+      "updated": "Last activity",
+      "noReply": "No assistant reply"
+    },
+    "leads": {
+      "title": "Leads",
+      "description": "Contacts captured when the widget could not answer confidently.",
+      "empty": "No leads yet."
+    },
+    "settings": {
+      "title": "Agent settings",
+      "description": "Control how strictly answers must match your sources.",
+      "strictMode": "Strict mode",
+      "strictModeHint": "Stricter modes reduce hallucinations but may answer less often.",
+      "strictLoose": "Loose",
+      "strictBalanced": "Balanced",
+      "strictStrict": "Strict",
+      "strictQuotesOnly": "Quotes only",
+      "brandColor": "Brand color",
+      "save": "Save settings",
+      "saving": "Saving…",
+      "saved": "Settings saved.",
+      "error": "Could not save settings."
+    }
+  },
+  "Marketing": {
+    "nav": {
+      "pricing": "Pricing",
+      "demo": "Demo",
+      "login": "Sign in",
+      "register": "Get started"
+    },
+    "home": {
+      "eyebrow": "Verified answers for service businesses",
+      "title": "GroundFAQ — answers your customers can trust",
+      "subtitle": "Connect your website, docs, and FAQs. The widget answers from your sources only, shows citations, and captures leads when it is not sure.",
+      "ctaDemo": "Try the demo",
+      "ctaRegister": "Start free",
+      "feature1Title": "Sources-only answers",
+      "feature1Body": "Every reply is grounded in URLs and files you control — with citations back to the original page.",
+      "feature2Title": "Honest confidence",
+      "feature2Body": "Confirmed, partial, or unknown statuses tell visitors when an answer is solid or needs a human.",
+      "feature3Title": "Leads on unknown",
+      "feature3Body": "When the bot cannot answer, it offers a lead form instead of guessing."
+    },
+    "pricing": {
+      "title": "Simple pricing",
+      "subtitle": "Start free. Upgrade when you need more volume and support.",
+      "free": {
+        "name": "Free",
+        "price": "$0",
+        "description": "One agent, 50 messages/month, URL + file sources.",
+        "cta": "Join waitlist",
+        "mailtoSubject": "GroundFAQ Free plan waitlist"
+      },
+      "starter": {
+        "name": "Starter",
+        "price": "$49/mo",
+        "description": "Higher limits, priority crawl, email support.",
+        "cta": "Join waitlist",
+        "mailtoSubject": "GroundFAQ Starter plan waitlist"
+      },
+      "growth": {
+        "name": "Growth",
+        "price": "$149/mo",
+        "description": "Multiple agents, usage analytics, onboarding help.",
+        "cta": "Contact sales",
+        "mailtoSubject": "GroundFAQ Growth plan inquiry"
+      }
+    },
+    "demo": {
+      "title": "Live demo",
+      "subtitle": "Chat with a fictional field-services company. Answers come from seeded FAQ content only.",
+      "hint": "Open the chat bubble in the corner. You are chatting with AI grounded on demo sources.",
+      "tryQuestions": "Try asking:",
+      "sampleQ1": "How long does shipping take?",
+      "sampleQ2": "What is your return policy?",
+      "sampleQ3": "What are your support hours?"
+    }
   }
 }

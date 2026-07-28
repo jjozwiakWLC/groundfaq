@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/routing";
 import { auth, signOut } from "@/lib/auth";
 import { redirect } from "@/i18n/routing";
+import { DashboardNav } from "./dashboard/dashboard-nav";
 
 type Props = {
   children: React.ReactNode;
@@ -20,7 +22,9 @@ export default async function AppLayout({ children, params }: Props) {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
-        <span className="text-sm font-semibold text-slate-900">GroundFAQ</span>
+        <Link href="/dashboard" className="text-sm font-semibold text-slate-900">
+          GroundFAQ
+        </Link>
         <form
           action={async () => {
             "use server";
@@ -32,7 +36,10 @@ export default async function AppLayout({ children, params }: Props) {
           </button>
         </form>
       </header>
-      <main className="mx-auto max-w-3xl px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-4xl px-6 py-10">
+        <DashboardNav />
+        <div className="mt-8">{children}</div>
+      </main>
     </div>
   );
 }

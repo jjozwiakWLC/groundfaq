@@ -30,6 +30,117 @@
     "installDescription": "Wklej ten fragment przed zamknięciem tagu </body> na swojej stronie.",
     "copySnippet": "Kopiuj fragment",
     "copiedSnippet": "Skopiowano!",
-    "signOut": "Wyloguj się"
+    "signOut": "Wyloguj się",
+    "nav": {
+      "overview": "Przegląd",
+      "sources": "Źródła",
+      "conversations": "Rozmowy",
+      "leads": "Leady",
+      "settings": "Ustawienia"
+    },
+    "status": {
+      "pending": "Oczekuje",
+      "crawling": "Indeksowanie",
+      "ready": "Gotowe",
+      "error": "Błąd",
+      "confirmed": "Potwierdzone",
+      "partial": "Częściowe",
+      "unknown": "Nieznane"
+    },
+    "sources": {
+      "title": "Źródła wiedzy",
+      "description": "Dodaj adresy URL lub prześlij pliki, aby zbudować bazę wiedzy agenta.",
+      "addUrl": "Dodaj URL",
+      "urlPlaceholder": "https://example.com/faq",
+      "addUrlSubmit": "Dodaj",
+      "addUrlError": "Nie udało się dodać URL. Sprawdź adres i spróbuj ponownie.",
+      "uploadFile": "Prześlij plik",
+      "uploadHint": "PDF, DOCX lub TXT do 10 MB.",
+      "uploadError": "Przesyłanie nie powiodło się. Sprawdź typ i rozmiar pliku.",
+      "listTitle": "Twoje źródła",
+      "empty": "Brak źródeł. Dodaj URL lub prześlij plik, aby rozpocząć."
+    },
+    "conversations": {
+      "title": "Rozmowy",
+      "description": "Ostatnie czaty z widgetu i poziom pewności odpowiedzi.",
+      "empty": "Brak rozmów.",
+      "updated": "Ostatnia aktywność",
+      "noReply": "Brak odpowiedzi asystenta"
+    },
+    "leads": {
+      "title": "Leady",
+      "description": "Kontakty zebrane, gdy widget nie mógł odpowiedzieć z pewnością.",
+      "empty": "Brak leadów."
+    },
+    "settings": {
+      "title": "Ustawienia agenta",
+      "description": "Kontroluj, jak ściśle odpowiedzi muszą pasować do źródeł.",
+      "strictMode": "Tryb ścisłości",
+      "strictModeHint": "Bardziej restrykcyjne tryby ograniczają halucynacje, ale mogą odpowiadać rzadziej.",
+      "strictLoose": "Luźny",
+      "strictBalanced": "Zbalansowany",
+      "strictStrict": "Ścisły",
+      "strictQuotesOnly": "Tylko cytaty",
+      "brandColor": "Kolor marki",
+      "save": "Zapisz ustawienia",
+      "saving": "Zapisywanie…",
+      "saved": "Ustawienia zapisane.",
+      "error": "Nie udało się zapisać ustawień."
+    }
+  },
+  "Marketing": {
+    "nav": {
+      "pricing": "Cennik",
+      "demo": "Demo",
+      "login": "Zaloguj się",
+      "register": "Rozpocznij"
+    },
+    "home": {
+      "eyebrow": "Zweryfikowane odpowiedzi dla firm usługowych",
+      "title": "GroundFAQ — odpowiedzi, którym klienci mogą ufać",
+      "subtitle": "Połącz stronę, dokumenty i FAQ. Widget odpowiada tylko na podstawie Twoich źródeł, pokazuje cytaty i zbiera leady, gdy nie ma pewności.",
+      "ctaDemo": "Wypróbuj demo",
+      "ctaRegister": "Zacznij za darmo",
+      "feature1Title": "Odpowiedzi ze źródeł",
+      "feature1Body": "Każda odpowiedź opiera się na URL-ach i plikach, które kontrolujesz — z cytatami do oryginalnej strony.",
+      "feature2Title": "Uczciwa pewność",
+      "feature2Body": "Statusy potwierdzone, częściowe lub nieznane informują, kiedy odpowiedź jest solidna, a kiedy potrzebny jest człowiek.",
+      "feature3Title": "Leady przy braku odpowiedzi",
+      "feature3Body": "Gdy bot nie może odpowiedzieć, oferuje formularz leada zamiast zgadywać."
+    },
+    "pricing": {
+      "title": "Prosty cennik",
+      "subtitle": "Zacznij za darmo. Ulepsz plan, gdy potrzebujesz większego wolumenu i wsparcia.",
+      "free": {
+        "name": "Free",
+        "price": "0 PLN",
+        "description": "Jeden agent, 50 wiadomości/mies., źródła URL i pliki.",
+        "cta": "Lista oczekujących",
+        "mailtoSubject": "GroundFAQ — plan Free"
+      },
+      "starter": {
+        "name": "Starter",
+        "price": "199 PLN/mies.",
+        "description": "Wyższe limity, priorytetowe indeksowanie, wsparcie e-mail.",
+        "cta": "Lista oczekujących",
+        "mailtoSubject": "GroundFAQ — plan Starter"
+      },
+      "growth": {
+        "name": "Growth",
+        "price": "599 PLN/mies.",
+        "description": "Wielu agentów, analityka użycia, pomoc przy wdrożeniu.",
+        "cta": "Kontakt sprzedażowy",
+        "mailtoSubject": "GroundFAQ — plan Growth"
+      }
+    },
+    "demo": {
+      "title": "Demo na żywo",
+      "subtitle": "Porozmawiaj z fikcyjną firmą serwisową. Odpowiedzi pochodzą wyłącznie z zaseedowanej treści FAQ.",
+      "hint": "Otwórz dymek czatu w rogu. Rozmawiasz z AI opartym na demo źródłach.",
+      "tryQuestions": "Spróbuj zapytać:",
+      "sampleQ1": "Ile trwa dostawa?",
+      "sampleQ2": "Jaka jest polityka zwrotów?",
+      "sampleQ3": "W jakich godzinach działa wsparcie?"
+    }
   }
 }
