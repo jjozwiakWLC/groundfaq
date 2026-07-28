@@ -22,23 +22,43 @@ docker compose ps
 
 You should see `postgres` and `redis` running. Postgres is exposed on host port **55432** (see `.env.example`) to avoid clashes with other local Postgres instances.
 
+### Run the web app
+
+The web app needs its own env file (gitignored) alongside the workspace one:
+
+```bash
+cp .env.example apps/web/.env.local
+```
+
+Then apply the database schema and start the dev server:
+
+```bash
+pnpm db:migrate
+pnpm dev
+```
+
+Visit `http://localhost:3000` — it redirects into `/en` (or `/pl`) and to `/login` or `/dashboard`
+depending on whether you're signed in. Use `/en/register` to create a company workspace, which also
+creates a default agent with a `wk_...` widget key shown on the dashboard.
+
 ### Monorepo scripts
 
 | Script | Purpose |
 |--------|---------|
-| `pnpm dev` | Web app (later tasks) |
+| `pnpm dev` | Web app (Next.js, `apps/web`) |
 | `pnpm dev:worker` | Background worker (later tasks) |
 | `pnpm test` / `pnpm build` | Run across workspace packages |
-| `pnpm db:generate` / `pnpm db:migrate` | Drizzle schema (later tasks) |
+| `pnpm db:generate` / `pnpm db:migrate` | Drizzle schema |
 
 ### Monorepo layout
 
 | Path | Package |
 |------|---------|
-| `apps/web` | Next.js web app (coming in a later task) |
+| `apps/web` | Next.js (App Router) web app with Auth.js credentials login/registration |
 | `apps/worker` | Background worker (coming in a later task) |
 | `packages/db` | Database schema and migrations |
 | `packages/answer-engine` | Answer retrieval and generation |
 | `packages/widget` | Embeddable FAQ widget |
 
-Application code and database schema are added in subsequent tasks. This repo currently provides the pnpm workspace scaffold and local Docker infrastructure.
+Application code and database schema are added across tasks; crawling, the chat API, the embeddable
+widget, and billing are not implemented yet.

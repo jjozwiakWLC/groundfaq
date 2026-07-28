@@ -1,0 +1,31 @@
+{
+  "Register": {
+    "title": "Utwórz konto GroundFAQ",
+    "subtitle": "Skonfiguruj przestrzeń swojej firmy w minutę.",
+    "companyName": "Nazwa firmy",
+    "email": "Firmowy e-mail",
+    "password": "Hasło",
+    "submit": "Utwórz konto",
+    "hasAccount": "Masz już konto?",
+    "signIn": "Zaloguj się",
+    "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
+    "errorExists": "Konto z tym adresem e-mail już istnieje."
+  },
+  "Login": {
+    "title": "Zaloguj się do GroundFAQ",
+    "subtitle": "Witaj ponownie.",
+    "email": "E-mail",
+    "password": "Hasło",
+    "submit": "Zaloguj się",
+    "noAccount": "Nie masz konta?",
+    "register": "Utwórz je",
+    "errorInvalid": "Nieprawidłowy e-mail lub hasło."
+  },
+  "Dashboard": {
+    "title": "Panel",
+    "tenant": "Przestrzeń robocza",
+    "agent": "Domyślny agent",
+    "widgetKey": "Klucz widgetu",
+    "signOut": "Wyloguj się"
+  }
+}

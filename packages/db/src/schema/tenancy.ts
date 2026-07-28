@@ -18,6 +18,9 @@ export const users = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     email: text("email").notNull(),
     name: text("name"),
+    // bcrypt hash for the Credentials provider; nullable so future OAuth-only
+    // users (or an Auth.js adapter) don't require a password.
+    passwordHash: text("password_hash"),
     emailVerified: timestamp("email_verified", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },

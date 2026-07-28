@@ -1,0 +1,31 @@
+{
+  "Register": {
+    "title": "Create your GroundFAQ account",
+    "subtitle": "Set up your company workspace in a minute.",
+    "companyName": "Company name",
+    "email": "Work email",
+    "password": "Password",
+    "submit": "Create account",
+    "hasAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorExists": "An account with this email already exists."
+  },
+  "Login": {
+    "title": "Sign in to GroundFAQ",
+    "subtitle": "Welcome back.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "noAccount": "Don't have an account?",
+    "register": "Create one",
+    "errorInvalid": "Invalid email or password."
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "tenant": "Workspace",
+    "agent": "Default agent",
+    "widgetKey": "Widget key",
+    "signOut": "Sign out"
+  }
+}
