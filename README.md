@@ -11,15 +11,25 @@ GroundFAQ is a verified answer engine for service businesses. It helps teams pub
 
 ### Start infrastructure
 
-Copy environment variables and start Postgres (with pgvector) and Redis:
+Install workspace dependencies, copy environment variables, and start Postgres (with pgvector) and Redis:
 
 ```bash
+pnpm install
 cp .env.example .env
 docker compose up -d
 docker compose ps
 ```
 
 You should see `postgres` and `redis` running.
+
+### Monorepo scripts
+
+| Script | Purpose |
+|--------|---------|
+| `pnpm dev` | Web app (later tasks) |
+| `pnpm dev:worker` | Background worker (later tasks) |
+| `pnpm test` / `pnpm build` | Run across workspace packages |
+| `pnpm db:generate` / `pnpm db:migrate` | Drizzle schema (later tasks) |
 
 ### Monorepo layout
 
