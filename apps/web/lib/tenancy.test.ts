@@ -20,6 +20,10 @@ async function isDatabaseReachable() {
   }
 }
 
+function shouldRequireDatabase() {
+  return Boolean(process.env.DATABASE_URL) || process.env.REQUIRE_DB_TESTS === "1";
+}
+
 afterAll(async () => {
   if (createdTenantIds.length > 0) {
     // `tenants` cascades to memberships/agents, so this alone cleans those up.
@@ -34,6 +38,11 @@ afterAll(async () => {
 describe("requireMembership tenant isolation", () => {
   it("scopes agents to the caller's tenant and rejects cross-tenant access", async (ctx) => {
     if (!(await isDatabaseReachable())) {
+      if (shouldRequireDatabase()) {
+        throw new Error(
+          "Database required but unreachable (set DATABASE_URL or REQUIRE_DB_TESTS=1 in CI; start docker compose for local runs)"
+        );
+      }
       ctx.skip();
       return;
     }

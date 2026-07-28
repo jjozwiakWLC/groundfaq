@@ -8,8 +8,22 @@ import { createLlmProvider } from "@/lib/llm/provider";
 import { hybridSearch } from "@/lib/rag/hybrid-search";
 import { generateAnswer } from "@/lib/rag/answer";
 import { recordKnowledgeGap } from "@/lib/rag/knowledge-gaps";
+import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  FREE_MONTHLY_MESSAGE_LIMIT,
+  isOverMessageLimit,
+  recordMessageUsage,
+} from "@/lib/usage";
 
 const MAX_MESSAGE_LENGTH = 4000;
+
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0]?.trim() ?? "unknown";
+  }
+  return request.headers.get("x-real-ip") ?? "unknown";
+}
 
 const chatRequestSchema = z.object({
   widgetKey: z.string().trim().min(1, "widget_key_required"),
@@ -34,9 +48,28 @@ export async function POST(request: Request) {
   }
   const { widgetKey, message, conversationId } = parsed.data;
 
+  const rateLimitKey = `${widgetKey}:${getClientIp(request)}`;
+  const rateLimit = checkRateLimit(rateLimitKey);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "rate_limit_exceeded", retryAfterSec: rateLimit.retryAfterSec },
+      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSec) } }
+    );
+  }
+
   const [agent] = await db.select().from(agents).where(eq(agents.widgetKey, widgetKey)).limit(1);
   if (!agent) {
     return NextResponse.json({ error: "agent_not_found" }, { status: 404 });
+  }
+
+  if (await isOverMessageLimit(agent.tenantId)) {
+    return NextResponse.json(
+      {
+        error: "usage_limit_exceeded",
+        message: `Free plan limit of ${FREE_MONTHLY_MESSAGE_LIMIT} messages per month reached. Upgrade to continue.`,
+      },
+      { status: 429 }
+    );
   }
 
   let conversation;
@@ -96,6 +129,8 @@ export async function POST(request: Request) {
     status: result.status,
     citations: result.citations,
   });
+
+  await recordMessageUsage(agent.tenantId, agent.id);
 
   await db
     .update(conversations)
