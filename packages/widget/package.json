@@ -1,8 +1,14 @@
 {
   "name": "@groundfaq/widget",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "echo \"no build yet\"",
+    "build": "vite build",
+    "dev": "vite build --watch",
     "test": "echo \"no tests yet\""
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5"
   }
 }

@@ -26,6 +26,10 @@
     "tenant": "Workspace",
     "agent": "Default agent",
     "widgetKey": "Widget key",
+    "installTitle": "Install widget",
+    "installDescription": "Paste this snippet before the closing </body> tag on your website.",
+    "copySnippet": "Copy snippet",
+    "copiedSnippet": "Copied!",
     "signOut": "Sign out"
   }
 }

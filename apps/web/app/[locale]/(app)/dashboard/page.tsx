@@ -3,6 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { agents, memberships, tenants } from "@groundfaq/db";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { WidgetInstallSnippet } from "./widget-install-snippet";
+
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 export default async function DashboardPage() {
   const t = await getTranslations("Dashboard");
@@ -43,6 +46,21 @@ export default async function DashboardPage() {
           <dd className="mt-1 break-all font-mono text-sm text-slate-700">{agent?.widgetKey ?? "—"}</dd>
         </div>
       </dl>
+
+      {agent?.widgetKey ? (
+        <section className="rounded-lg border border-slate-200 bg-white p-6">
+          <h2 className="text-lg font-semibold text-slate-900">{t("installTitle")}</h2>
+          <p className="mt-2 text-sm text-slate-600">{t("installDescription")}</p>
+          <div className="mt-4">
+            <WidgetInstallSnippet
+              appUrl={appUrl}
+              widgetKey={agent.widgetKey}
+              copyLabel={t("copySnippet")}
+              copiedLabel={t("copiedSnippet")}
+            />
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

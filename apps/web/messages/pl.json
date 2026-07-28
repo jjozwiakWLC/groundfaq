@@ -26,6 +26,10 @@
     "tenant": "Przestrzeń robocza",
     "agent": "Domyślny agent",
     "widgetKey": "Klucz widgetu",
+    "installTitle": "Instalacja widgetu",
+    "installDescription": "Wklej ten fragment przed zamknięciem tagu </body> na swojej stronie.",
+    "copySnippet": "Kopiuj fragment",
+    "copiedSnippet": "Skopiowano!",
     "signOut": "Wyloguj się"
   }
 }
