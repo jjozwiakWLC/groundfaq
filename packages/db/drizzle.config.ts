@@ -1,7 +1,7 @@
 import { defineConfig } from "drizzle-kit";
 
 const databaseUrl =
-  process.env.DATABASE_URL ?? "postgresql://groundfaq:groundfaq@localhost:5432/groundfaq";
+  process.env.DATABASE_URL ?? "postgresql://groundfaq:groundfaq@localhost:55432/groundfaq";
 
 export default defineConfig({
   dialect: "postgresql",

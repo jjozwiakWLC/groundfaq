@@ -6,6 +6,7 @@ import {
   timestamp,
   jsonb,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { tenants, agents } from "./tenancy";
 
@@ -90,5 +91,12 @@ export const knowledgeGaps = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [index("knowledge_gaps_tenant_agent_idx").on(t.tenantId, t.agentId)]
+  (t) => [
+    index("knowledge_gaps_tenant_agent_idx").on(t.tenantId, t.agentId),
+    uniqueIndex("knowledge_gaps_tenant_agent_intent_uidx").on(
+      t.tenantId,
+      t.agentId,
+      t.intentKey
+    ),
+  ]
 );

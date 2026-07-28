@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "documents_source_content_hash_uidx" ON "documents" USING btree ("source_id","content_hash");--> statement-breakpoint
+CREATE UNIQUE INDEX "knowledge_gaps_tenant_agent_intent_uidx" ON "knowledge_gaps" USING btree ("tenant_id","agent_id","intent_key");

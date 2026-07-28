@@ -4,6 +4,7 @@ import {
   text,
   timestamp,
   index,
+  uniqueIndex,
   vector,
   customType,
 } from "drizzle-orm/pg-core";
@@ -69,6 +70,7 @@ export const documents = pgTable(
   (t) => [
     index("documents_tenant_agent_idx").on(t.tenantId, t.agentId),
     index("documents_source_idx").on(t.sourceId),
+    uniqueIndex("documents_source_content_hash_uidx").on(t.sourceId, t.contentHash),
   ]
 );
 

@@ -20,7 +20,7 @@ docker compose up -d
 docker compose ps
 ```
 
-You should see `postgres` and `redis` running.
+You should see `postgres` and `redis` running. Postgres is exposed on host port **55432** (see `.env.example`) to avoid clashes with other local Postgres instances.
 
 ### Monorepo scripts
 
