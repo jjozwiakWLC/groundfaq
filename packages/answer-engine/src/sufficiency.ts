@@ -1,4 +1,4 @@
-import type { AnswerStatus, StrictMode } from "./answer-status";
+import { isStrictMode, type AnswerStatus, type StrictMode } from "./answer-status";
 
 export type SufficiencyReason =
   | "no_evidence"
@@ -26,6 +26,9 @@ const THRESHOLDS: Record<StrictMode, { confirmed: number; partial: number }> = {
 
 export function assessSufficiency(input: AssessSufficiencyInput): SufficiencyResult {
   const { chunkScores, strictMode } = input;
+  if (!isStrictMode(strictMode)) {
+    return { status: "unknown", reason: "insufficient_evidence" };
+  }
   if (chunkScores.length === 0) {
     return { status: "unknown", reason: "no_evidence" };
   }

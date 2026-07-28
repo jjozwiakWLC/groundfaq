@@ -82,4 +82,13 @@ describe("assessSufficiency", () => {
       ).toBe("unknown");
     });
   });
+
+  it("returns unknown for invalid strictMode at runtime", () => {
+    expect(
+      assessSufficiency({
+        chunkScores: [0.99],
+        strictMode: "not-a-mode" as "balanced",
+      })
+    ).toEqual({ status: "unknown", reason: "insufficient_evidence" });
+  });
 });

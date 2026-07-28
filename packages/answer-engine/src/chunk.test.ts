@@ -35,4 +35,16 @@ describe("chunkText", () => {
     const chunks = chunkText("short text", { maxChars: 1000, overlap: 100 });
     expect(chunks).toEqual([{ content: "short text", start: 0, end: 10 }]);
   });
+
+  it("throws when maxChars is not positive", () => {
+    expect(() => chunkText("abc", { maxChars: 0, overlap: 0 })).toThrow(
+      /maxChars must be > 0/
+    );
+  });
+
+  it("throws when overlap >= maxChars (would infinite-loop)", () => {
+    expect(() => chunkText("a".repeat(500), { maxChars: 100, overlap: 100 })).toThrow(
+      /overlap must be >= 0 and < maxChars/
+    );
+  });
 });
