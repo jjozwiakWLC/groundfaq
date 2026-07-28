@@ -116,7 +116,7 @@ describe("generateAnswer", () => {
     expect(result.citations).toHaveLength(8);
   });
 
-  it("falls back to the unknown message if the LLM returns an empty completion", async () => {
+  it("falls back to unknown + leadForm if the LLM returns an empty completion", async () => {
     const retrieve = fixtureRetrieve([RETURN_POLICY_CHUNK]);
     const complete = vi.fn(async () => "   ");
 
@@ -128,9 +128,25 @@ describe("generateAnswer", () => {
     });
 
     expect(result.answer).toBe(UNKNOWN_ANSWER_TEXT);
-    // Sufficiency was still confirmed by retrieval scores — only the LLM
-    // output was empty — so the status should reflect the evidence, not be
-    // silently downgraded.
-    expect(result.status).toBe("confirmed");
+    expect(result.status).toBe("unknown");
+    expect(result.leadForm).toBe(true);
+    expect(result.citations).toEqual([]);
+  });
+
+  it("returns partial with citations and no lead form for mid-score evidence", async () => {
+    const retrieve = fixtureRetrieve([{ ...RETURN_POLICY_CHUNK, score: 0.5 }]);
+    const complete = vi.fn(async () => "Returns are allowed within 14 days for unused supplies.");
+
+    const result = await generateAnswer({
+      message: "What is the return window?",
+      strictMode: "balanced",
+      retrieve,
+      provider: { complete },
+    });
+
+    expect(result.status).toBe("partial");
+    expect(result.leadForm).toBe(false);
+    expect(result.citations.length).toBeGreaterThan(0);
+    expect(complete).toHaveBeenCalledTimes(1);
   });
 });

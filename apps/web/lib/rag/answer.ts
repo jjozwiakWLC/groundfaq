@@ -99,7 +99,17 @@ export async function generateAnswer(input: GenerateAnswerInput): Promise<Genera
     system: buildSystemPrompt(),
     user: buildUserPrompt(message, usedChunks),
   });
-  const answer = rawAnswer.trim() || UNKNOWN_ANSWER_TEXT;
+  const trimmed = rawAnswer.trim();
+  if (!trimmed) {
+    return {
+      status: "unknown",
+      reason: "insufficient_evidence",
+      answer: UNKNOWN_ANSWER_TEXT,
+      citations: [],
+      leadForm: true,
+      usedChunkIds: [],
+    };
+  }
 
   const citations = buildCitations(
     usedChunks.map((chunk) => ({
@@ -114,7 +124,7 @@ export async function generateAnswer(input: GenerateAnswerInput): Promise<Genera
   return {
     status: sufficiency.status,
     reason: sufficiency.reason,
-    answer,
+    answer: trimmed,
     citations,
     leadForm: false,
     usedChunkIds: usedChunks.map((chunk) => chunk.id),
