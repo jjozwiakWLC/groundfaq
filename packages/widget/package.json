@@ -1,0 +1,8 @@
+{
+  "name": "@groundfaq/widget",
+  "private": true,
+  "scripts": {
+    "build": "echo \"no build yet\"",
+    "test": "echo \"no tests yet\""
+  }
+}

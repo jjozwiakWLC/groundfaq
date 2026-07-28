@@ -1,0 +1,10 @@
+{
+  "name": "@groundfaq/db",
+  "private": true,
+  "scripts": {
+    "generate": "echo \"not ready\"",
+    "migrate": "echo \"not ready\"",
+    "build": "echo \"no build yet\"",
+    "test": "echo \"no tests yet\""
+  }
+}

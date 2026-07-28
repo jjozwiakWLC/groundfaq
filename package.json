@@ -1,0 +1,13 @@
+{
+  "name": "groundfaq",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --filter @groundfaq/web dev",
+    "dev:worker": "pnpm --filter @groundfaq/worker dev",
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @groundfaq/db generate",
+    "db:migrate": "pnpm --filter @groundfaq/db migrate",
+    "build": "pnpm -r build"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@groundfaq/worker",
+  "private": true,
+  "scripts": {
+    "dev": "echo \"not ready\"",
+    "build": "echo \"no build yet\"",
+    "test": "echo \"no tests yet\""
+  }
+}
