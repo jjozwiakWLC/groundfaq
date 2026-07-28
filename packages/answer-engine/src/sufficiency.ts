@@ -18,10 +18,12 @@ export type AssessSufficiencyInput = {
 };
 
 const THRESHOLDS: Record<StrictMode, { confirmed: number; partial: number }> = {
-  strict: { confirmed: 0.75, partial: 0.55 },
-  quotes_only: { confirmed: 0.75, partial: 0.55 },
-  balanced: { confirmed: 0.65, partial: 0.45 },
-  loose: { confirmed: 0.55, partial: 0.35 },
+  // Calibrated for OpenAI text-embedding-3-small cosine similarities
+  // (strong topical matches often land ~0.3–0.6, not 0.7+).
+  strict: { confirmed: 0.42, partial: 0.28 },
+  quotes_only: { confirmed: 0.42, partial: 0.28 },
+  balanced: { confirmed: 0.32, partial: 0.22 },
+  loose: { confirmed: 0.25, partial: 0.15 },
 };
 
 export function assessSufficiency(input: AssessSufficiencyInput): SufficiencyResult {

@@ -134,7 +134,7 @@ describe("generateAnswer", () => {
   });
 
   it("returns partial with citations and no lead form for mid-score evidence", async () => {
-    const retrieve = fixtureRetrieve([{ ...RETURN_POLICY_CHUNK, score: 0.5 }]);
+    const retrieve = fixtureRetrieve([{ ...RETURN_POLICY_CHUNK, score: 0.25 }]);
     const complete = vi.fn(async () => "Returns are allowed within 14 days for unused supplies.");
 
     const result = await generateAnswer({

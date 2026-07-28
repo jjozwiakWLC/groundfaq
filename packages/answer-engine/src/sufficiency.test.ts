@@ -17,7 +17,7 @@ describe("assessSufficiency", () => {
 
   it("returns partial for mid scores in strict mode", () => {
     expect(
-      assessSufficiency({ chunkScores: [0.55], strictMode: "strict" }).status
+      assessSufficiency({ chunkScores: [0.3], strictMode: "strict" }).status
     ).toBe("partial");
   });
 
@@ -27,58 +27,58 @@ describe("assessSufficiency", () => {
     ).toBe("confirmed");
   });
 
-  describe("strict / quotes_only thresholds (confirmed >= 0.75, partial >= 0.55)", () => {
+  describe("strict / quotes_only thresholds (confirmed >= 0.42, partial >= 0.28)", () => {
     for (const strictMode of ["strict", "quotes_only"] as const) {
-      it(`${strictMode}: confirmed at 0.75`, () => {
-        expect(assessSufficiency({ chunkScores: [0.75], strictMode }).status).toBe(
+      it(`${strictMode}: confirmed at 0.42`, () => {
+        expect(assessSufficiency({ chunkScores: [0.42], strictMode }).status).toBe(
           "confirmed"
         );
       });
-      it(`${strictMode}: partial at 0.55`, () => {
-        expect(assessSufficiency({ chunkScores: [0.55], strictMode }).status).toBe(
+      it(`${strictMode}: partial at 0.28`, () => {
+        expect(assessSufficiency({ chunkScores: [0.28], strictMode }).status).toBe(
           "partial"
         );
       });
-      it(`${strictMode}: unknown just below 0.55`, () => {
-        expect(assessSufficiency({ chunkScores: [0.549], strictMode }).status).toBe(
+      it(`${strictMode}: unknown just below 0.28`, () => {
+        expect(assessSufficiency({ chunkScores: [0.279], strictMode }).status).toBe(
           "unknown"
         );
       });
     }
   });
 
-  describe("balanced thresholds (confirmed >= 0.65, partial >= 0.45)", () => {
-    it("confirmed at 0.65", () => {
+  describe("balanced thresholds (confirmed >= 0.32, partial >= 0.22)", () => {
+    it("confirmed at 0.32", () => {
       expect(
-        assessSufficiency({ chunkScores: [0.65], strictMode: "balanced" }).status
+        assessSufficiency({ chunkScores: [0.32], strictMode: "balanced" }).status
       ).toBe("confirmed");
     });
-    it("partial at 0.45", () => {
+    it("partial at 0.22", () => {
       expect(
-        assessSufficiency({ chunkScores: [0.45], strictMode: "balanced" }).status
+        assessSufficiency({ chunkScores: [0.22], strictMode: "balanced" }).status
       ).toBe("partial");
     });
-    it("unknown just below 0.45", () => {
+    it("unknown just below 0.22", () => {
       expect(
-        assessSufficiency({ chunkScores: [0.449], strictMode: "balanced" }).status
+        assessSufficiency({ chunkScores: [0.219], strictMode: "balanced" }).status
       ).toBe("unknown");
     });
   });
 
-  describe("loose thresholds (confirmed >= 0.55, partial >= 0.35)", () => {
-    it("confirmed at 0.55", () => {
+  describe("loose thresholds (confirmed >= 0.25, partial >= 0.15)", () => {
+    it("confirmed at 0.25", () => {
       expect(
-        assessSufficiency({ chunkScores: [0.55], strictMode: "loose" }).status
+        assessSufficiency({ chunkScores: [0.25], strictMode: "loose" }).status
       ).toBe("confirmed");
     });
-    it("partial at 0.35", () => {
+    it("partial at 0.15", () => {
       expect(
-        assessSufficiency({ chunkScores: [0.35], strictMode: "loose" }).status
+        assessSufficiency({ chunkScores: [0.15], strictMode: "loose" }).status
       ).toBe("partial");
     });
-    it("unknown just below 0.35", () => {
+    it("unknown just below 0.15", () => {
       expect(
-        assessSufficiency({ chunkScores: [0.349], strictMode: "loose" }).status
+        assessSufficiency({ chunkScores: [0.149], strictMode: "loose" }).status
       ).toBe("unknown");
     });
   });

@@ -111,13 +111,16 @@ export async function hybridSearch(params: HybridSearchParams): Promise<HybridSe
         url: row.url,
         vectorScore: similarity,
         ftsScore: null,
-        score: similarity * VECTOR_WEIGHT,
+        // Vector-only until FTS merges — use full similarity so OpenAI cosine
+        // scores (~0.3–0.7 for related text) can pass sufficiency gates.
+        score: similarity,
       });
     }
   }
 
   const ftsVector = sql`coalesce(${chunks.fts}, to_tsvector('english', ${chunks.content}))`;
-  const ftsQuery = sql`plainto_tsquery('english', ${trimmedQuery})`;
+  // websearch_to_tsquery is more forgiving than plainto (OR-ish / quoted phrases)
+  const ftsQuery = sql`websearch_to_tsquery('english', ${trimmedQuery})`;
   const rankExpr = sql<number>`ts_rank(${ftsVector}, ${ftsQuery})`;
 
   const ftsRows = await db
