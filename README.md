@@ -37,9 +37,24 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Visit `http://localhost:3000` — it redirects into `/en` (or `/pl`) and to `/login` or `/dashboard`
-depending on whether you're signed in. Use `/en/register` to create a company workspace, which also
-creates a default agent with a `wk_...` widget key shown on the dashboard.
+Visit `http://localhost:3000` — unauthenticated visitors see the marketing landing at `/en`
+(or `/pl`); signed-in users go to `/dashboard`. Use `/en/register` to create a company
+workspace, which also creates a default agent with a `wk_...` widget key shown on the dashboard.
+
+### Seed the public demo
+
+The `/en/demo` page loads an embeddable widget backed by a shared demo tenant. Seed it once:
+
+```bash
+pnpm seed:demo
+```
+
+This upserts fixture FAQ chunks for widget key `wk_demo_groundfaq` (override with
+`NEXT_PUBLIC_DEMO_WIDGET_KEY` in `.env`). Then visit `/en/demo` and open the chat bubble.
+
+**Manual check:** landing (`/en`), pricing (`/en/pricing`), demo widget answers a seeded
+question (e.g. “How long does shipping take?”), dashboard sources/conversations/leads/settings
+pages load for a signed-in tenant.
 
 ### Run the worker
 
@@ -66,6 +81,7 @@ status (`pending → crawling → ready` or `error`).
 | `pnpm dev` | Web app (Next.js, `apps/web`) |
 | `pnpm dev:worker` | Background worker (crawl/ingest-file/embed BullMQ processors) |
 | `pnpm smoke:crawl` | Integration smoke test: runs the crawl job against a fixture site |
+| `pnpm seed:demo` | Seed public demo tenant + FAQ chunks for `/demo` |
 | `pnpm test` / `pnpm build` | Run across workspace packages |
 | `pnpm db:generate` / `pnpm db:migrate` | Drizzle schema |
 
@@ -73,11 +89,10 @@ status (`pending → crawling → ready` or `error`).
 
 | Path | Package |
 |------|---------|
-| `apps/web` | Next.js (App Router) web app: Auth.js login/registration, Sources API |
+| `apps/web` | Next.js (App Router) web app: Auth.js, dashboard, marketing, Sources API |
 | `apps/worker` | BullMQ worker: crawl, file ingest (PDF/DOCX/TXT), embeddings |
 | `packages/db` | Database schema and migrations |
 | `packages/answer-engine` | Answer retrieval and generation |
 | `packages/widget` | Embeddable FAQ widget |
 
-Application code and database schema are added across tasks; the chat API, the embeddable widget,
-and billing are not implemented yet.
+Application code and database schema are added across tasks; billing (Stripe) is deferred to Plan B.

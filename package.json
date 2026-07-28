@@ -10,7 +10,8 @@
     "db:migrate": "pnpm --filter @groundfaq/db migrate",
     "build": "pnpm --filter @groundfaq/widget build && pnpm -r --filter '!@groundfaq/widget' build",
     "build:widget": "pnpm --filter @groundfaq/widget build",
-    "smoke:crawl": "tsx scripts/smoke-crawl.ts"
+    "smoke:crawl": "tsx scripts/smoke-crawl.ts",
+    "seed:demo": "tsx apps/web/scripts/seed-demo-tenant.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.1"
