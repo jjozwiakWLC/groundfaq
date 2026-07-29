@@ -1,6 +1,15 @@
 import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { HeroStage } from "@/components/marketing/HeroStage";
+import { HeroChatPreview } from "@/components/marketing/HeroChatPreview";
+import { ProblemSection } from "@/components/marketing/sections/ProblemSection";
+import { HowSection } from "@/components/marketing/sections/HowSection";
+import { WhoSection } from "@/components/marketing/sections/WhoSection";
+import { ProofSection } from "@/components/marketing/sections/ProofSection";
+import { PricingStrip } from "@/components/marketing/sections/PricingStrip";
+import { FinalCta } from "@/components/marketing/sections/FinalCta";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -17,41 +26,104 @@ export default async function MarketingHomePage({ params }: Props) {
   const t = await getTranslations("Marketing.home");
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16">
-      <section className="max-w-2xl space-y-6">
-        <p className="text-sm font-medium uppercase tracking-wide text-teal-700">{t("eyebrow")}</p>
-        <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">{t("title")}</h1>
-        <p className="text-lg text-slate-600">{t("subtitle")}</p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/demo"
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            {t("ctaDemo")}
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-900 hover:bg-slate-50"
-          >
-            {t("ctaRegister")}
-          </Link>
-        </div>
-      </section>
+    <main>
+      <HeroStage
+        brand={t("brand")}
+        title={t("title")}
+        subtitle={t("subtitle")}
+        actions={
+          <>
+            <Button asChild>
+              <Link href="/register">{t("ctaRegister")}</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/demo">{t("ctaDemo")}</Link>
+            </Button>
+          </>
+        }
+        chat={
+          <HeroChatPreview
+            placeholder={t("chatPlaceholder")}
+            sendLabel={t("chatSend")}
+            statusConfirmed={t("statusConfirmed")}
+            statusPartial={t("statusPartial")}
+            statusUnknown={t("statusUnknown")}
+            tryAgain={t("chatError")}
+          />
+        }
+        disclosure={t("aiDisclosure")}
+      />
 
-      <section className="mt-20 grid gap-8 sm:grid-cols-3">
-        <article className="rounded-xl border border-slate-200 p-6">
-          <h2 className="font-semibold text-slate-900">{t("feature1Title")}</h2>
-          <p className="mt-2 text-sm text-slate-600">{t("feature1Body")}</p>
-        </article>
-        <article className="rounded-xl border border-slate-200 p-6">
-          <h2 className="font-semibold text-slate-900">{t("feature2Title")}</h2>
-          <p className="mt-2 text-sm text-slate-600">{t("feature2Body")}</p>
-        </article>
-        <article className="rounded-xl border border-slate-200 p-6">
-          <h2 className="font-semibold text-slate-900">{t("feature3Title")}</h2>
-          <p className="mt-2 text-sm text-slate-600">{t("feature3Body")}</p>
-        </article>
-      </section>
-    </div>
+      <div className="mx-auto max-w-6xl px-5">
+        <ProblemSection
+          title={t("problemTitle")}
+          lede={t("problemLede")}
+          item1Title={t("problem1Title")}
+          item1Body={t("problem1Body")}
+          item2Title={t("problem2Title")}
+          item2Body={t("problem2Body")}
+        />
+        <HowSection
+          title={t("howTitle")}
+          lede={t("howLede")}
+          step1Title={t("how1Title")}
+          step1Body={t("how1Body")}
+          step2Title={t("how2Title")}
+          step2Body={t("how2Body")}
+          step3Title={t("how3Title")}
+          step3Body={t("how3Body")}
+        />
+        <WhoSection
+          title={t("whoTitle")}
+          lede={t("whoLede")}
+          who1={t("who1")}
+          who2={t("who2")}
+          who3={t("who3")}
+          who4={t("who4")}
+        />
+        <ProofSection
+          title={t("proofTitle")}
+          lede={t("proofLede")}
+          item1Title={t("proof1Title")}
+          item1Body={t("proof1Body")}
+          item2Title={t("proof2Title")}
+          item2Body={t("proof2Body")}
+          item3Title={t("proof3Title")}
+          item3Body={t("proof3Body")}
+        />
+        <PricingStrip
+          title={t("pricingTitle")}
+          lede={t("pricingLede")}
+          free={{
+            name: t("planFreeName"),
+            price: t("planFreePrice"),
+            body: t("planFreeBody"),
+            cta: t("planFreeCta"),
+            href: "/register",
+            primary: true,
+          }}
+          starter={{
+            name: t("planStarterName"),
+            price: t("planStarterPrice"),
+            body: t("planStarterBody"),
+            cta: t("planStarterCta"),
+            href: "/pricing",
+          }}
+          growth={{
+            name: t("planGrowthName"),
+            price: t("planGrowthPrice"),
+            body: t("planGrowthBody"),
+            cta: t("planGrowthCta"),
+            href: "/pricing",
+          }}
+        />
+        <FinalCta
+          title={t("finalTitle")}
+          lede={t("finalLede")}
+          ctaRegister={t("ctaRegister")}
+          ctaDemo={t("ctaDemo")}
+        />
+      </div>
+    </main>
   );
 }
