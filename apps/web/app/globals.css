@@ -39,9 +39,31 @@ body {
   font-family: var(--font-display);
 }
 
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes et-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.et-border-beam-layer {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 40%,
+    var(--lime) 50%,
+    transparent 60%
+  );
+  animation: et-spin 4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .et-ambient,
-  .et-border-beam {
+  .et-border-beam-layer {
     animation: none !important;
   }
 }
