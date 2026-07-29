@@ -3,9 +3,9 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { registerAction, type RegisterState } from "@/lib/actions/register";
-
-const inputClass =
-  "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 export function RegisterForm({ locale }: { locale: string }) {
   const t = useTranslations("Register");
@@ -17,36 +17,26 @@ export function RegisterForm({ locale }: { locale: string }) {
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="locale" value={locale} />
-      <div>
-        <label htmlFor="companyName" className="block text-sm font-medium text-slate-700">
-          {t("companyName")}
-        </label>
-        <input id="companyName" name="companyName" type="text" required minLength={2} className={inputClass} />
+      <div className="space-y-2">
+        <Label htmlFor="companyName">{t("companyName")}</Label>
+        <Input id="companyName" name="companyName" type="text" required minLength={2} />
       </div>
-      <div>
-        <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-          {t("email")}
-        </label>
-        <input id="email" name="email" type="email" required className={inputClass} />
+      <div className="space-y-2">
+        <Label htmlFor="email">{t("email")}</Label>
+        <Input id="email" name="email" type="email" required />
       </div>
-      <div>
-        <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-          {t("password")}
-        </label>
-        <input id="password" name="password" type="password" required minLength={8} className={inputClass} />
+      <div className="space-y-2">
+        <Label htmlFor="password">{t("password")}</Label>
+        <Input id="password" name="password" type="password" required minLength={8} />
       </div>
       {state?.error ? (
-        <p className="text-sm text-red-600">
+        <p className="text-sm text-[var(--unknown)]">
           {state.error === "exists" ? t("errorExists") : t("errorGeneric")}
         </p>
       ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-800 disabled:opacity-60"
-      >
+      <Button type="submit" disabled={pending} className="w-full">
         {t("submit")}
-      </button>
+      </Button>
     </form>
   );
 }
