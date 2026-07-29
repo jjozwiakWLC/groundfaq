@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import "@fontsource-variable/dm-sans/wght.css";
+import "@fontsource-variable/fraunces/wght.css";
 import "../globals.css";
 
 export const metadata: Metadata = {
