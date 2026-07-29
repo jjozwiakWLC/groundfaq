@@ -1,7 +1,7 @@
 # GroundFAQ Evidence Theater Redesign — Design Spec
 
 **Date:** 2026-07-29  
-**Status:** Approved in brainstorm — awaiting user review of this file  
+**Status:** Implemented  
 **Supersedes (visual):** `2026-07-29-sales-landing-design.md` visual system; product promise and conversion narrative remain  
 **Scope:** Marketing home, pricing, demo, plus auth (login/register)
 
