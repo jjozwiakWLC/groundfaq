@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -11,30 +12,43 @@ export default async function PricingPage({ params }: Props) {
   const t = await getTranslations("Marketing.pricing");
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16">
-      <div className="max-w-2xl space-y-3">
-        <h1 className="text-3xl font-bold text-slate-900">{t("title")}</h1>
-        <p className="text-slate-600">{t("subtitle")}</p>
-      </div>
+    <main className="mx-auto max-w-6xl px-5 py-16">
+      <h1 className="font-display text-3xl tracking-tight text-[var(--ink)] md:text-4xl">
+        {t("title")}
+      </h1>
+      <p className="mt-3 max-w-2xl text-[var(--muted-on-light)]">{t("subtitle")}</p>
 
-      <div className="mt-12 grid gap-6 sm:grid-cols-3">
+      <div className="mt-10 grid gap-8 md:grid-cols-3">
         {PLANS.map((plan) => (
           <article
             key={plan}
-            className="flex flex-col rounded-xl border border-slate-200 p-6"
+            className="flex flex-col border-t-2 border-[var(--lime)] pt-5"
           >
-            <h2 className="text-lg font-semibold text-slate-900">{t(`${plan}.name`)}</h2>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{t(`${plan}.price`)}</p>
-            <p className="mt-2 flex-1 text-sm text-slate-600">{t(`${plan}.description`)}</p>
-            <a
-              href={`mailto:hello@groundfaq.app?subject=${encodeURIComponent(t(`${plan}.mailtoSubject`))}`}
-              className="mt-6 block rounded-lg border border-slate-300 px-4 py-2 text-center text-sm font-medium text-slate-900 hover:bg-slate-50"
-            >
-              {t(`${plan}.cta`)}
-            </a>
+            <p className="font-display text-lg tracking-tight text-[var(--ink)]">
+              {t(`${plan}.name`)}
+            </p>
+            <p className="mt-1 font-display text-2xl font-semibold text-[var(--ink)]">
+              {t(`${plan}.price`)}
+            </p>
+            <p className="mt-3 flex-1 text-sm text-[var(--muted-on-light)]">
+              {t(`${plan}.description`)}
+            </p>
+            <div className="mt-6">
+              <Button
+                asChild
+                variant={plan === "growth" ? "default" : "ghost"}
+                size="sm"
+              >
+                <a
+                  href={`mailto:hello@groundfaq.app?subject=${encodeURIComponent(t(`${plan}.mailtoSubject`))}`}
+                >
+                  {t(`${plan}.cta`)}
+                </a>
+              </Button>
+            </div>
           </article>
         ))}
       </div>
-    </div>
+    </main>
   );
 }

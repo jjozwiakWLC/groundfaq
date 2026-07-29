@@ -4,7 +4,7 @@ import { agents } from "@groundfaq/db";
 import { db } from "@/lib/db";
 import { DEMO_WIDGET_KEY } from "@/scripts/demo-constants";
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3332";
 
 async function resolveDemoWidgetKey(): Promise<string> {
   const configured = process.env.NEXT_PUBLIC_DEMO_WIDGET_KEY?.trim();
@@ -25,25 +25,35 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
+const SAMPLE_QUESTIONS = ["sampleQ1", "sampleQ2", "sampleQ3"] as const;
+
 export default async function DemoPage({ params }: Props) {
   await params;
   const t = await getTranslations("Marketing.demo");
   const widgetKey = await resolveDemoWidgetKey();
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
-      <div className="space-y-4">
-        <h1 className="text-3xl font-bold text-slate-900">{t("title")}</h1>
-        <p className="text-slate-600">{t("subtitle")}</p>
-        <p className="text-sm text-slate-500">{t("hint")}</p>
-      </div>
+    <main className="mx-auto max-w-6xl px-5 py-16">
+      <h1 className="font-display text-3xl tracking-tight text-[var(--ink)] md:text-4xl">
+        {t("title")}
+      </h1>
+      <p className="mt-3 max-w-2xl text-[var(--muted-on-light)]">{t("subtitle")}</p>
+      <p className="mt-6 max-w-2xl text-sm text-[var(--muted-on-light)]">{t("hint")}</p>
 
-      <section className="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-8">
-        <p className="text-sm text-slate-600">{t("tryQuestions")}</p>
-        <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-slate-700">
-          <li>{t("sampleQ1")}</li>
-          <li>{t("sampleQ2")}</li>
-          <li>{t("sampleQ3")}</li>
+      <section className="mt-10 border-t border-[var(--border-light)] pt-10">
+        <p className="font-display text-lg tracking-tight text-[var(--ink)]">
+          {t("tryQuestions")}
+        </p>
+        <ul className="mt-4 space-y-3">
+          {SAMPLE_QUESTIONS.map((key) => (
+            <li key={key} className="flex items-start gap-3 text-[var(--ink)]">
+              <span
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--lime)]"
+                aria-hidden
+              />
+              <span>{t(key)}</span>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -53,6 +63,6 @@ export default async function DemoPage({ params }: Props) {
         data-api-base={appUrl}
         async
       />
-    </div>
+    </main>
   );
 }
