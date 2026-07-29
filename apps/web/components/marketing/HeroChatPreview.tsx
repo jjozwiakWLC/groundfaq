@@ -103,7 +103,7 @@ export function HeroChatPreview({
   }
 
   return (
-    <div className="flex w-full max-w-md flex-col overflow-hidden rounded-2xl bg-[var(--surface-dark)] text-white">
+    <div className="flex w-full max-w-md flex-col overflow-hidden text-white">
         <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
           <span className="font-display text-sm font-semibold tracking-tight">GroundFAQ</span>
           <span className="rounded-full bg-[var(--lime)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--lime-ink)]">

@@ -36,7 +36,7 @@ export default async function PricingPage({ params }: Props) {
             <div className="mt-6">
               <Button
                 asChild
-                variant={plan === "growth" ? "default" : "ghost"}
+                variant={plan === "free" ? "default" : "ghost"}
                 size="sm"
               >
                 <a
