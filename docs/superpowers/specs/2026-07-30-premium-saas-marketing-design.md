@@ -1,7 +1,7 @@
 # GroundFAQ Premium SaaS Marketing Site — Design Spec
 
 **Date:** 2026-07-30  
-**Status:** Approved in brainstorm — awaiting user review of this file  
+**Status:** Approved — implementation plan ready  
 **Supersedes (visual + IA):** Evidence Theater dark/lime marketing (`2026-07-29-evidence-theater-redesign.md`). Product promise and live-demo chat API remain.  
 **Scope:** Full marketing site (home + subpages + footer/nav) with Payload CMS for editable EN/PL content; auth pages restyled to match; live chat in hero.
 
