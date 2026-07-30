@@ -1,30 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --bg-dark: #07080a;
-  --surface-dark: #111318;
-  --bg-light: #f6f7f4;
+  --bg: #fafafa;
+  --surface: #ffffff;
   --ink: #0c0f0c;
-  --muted-on-light: #5c6b64;
-  --muted-on-dark: #9aa3ad;
-  --lime: #c8f542;
-  --lime-ink: #0c0f0c;
+  --muted: #5c6470;
+  --border: #e5e7eb;
+  --blue: #2563eb;
+  --blue-ink: #ffffff;
   --partial: #f59e0b;
   --unknown: #fb7185;
-  --border-dark: rgba(200, 245, 66, 0.18);
-  --border-light: #d5e0da;
   --font-sans: "DM Sans Variable", "DM Sans", "Segoe UI", sans-serif;
   --font-display: "Fraunces Variable", Fraunces, Georgia, serif;
 
-  --background: var(--bg-light);
+  /* Legacy aliases — auth shell still references dark tokens */
+  --bg-dark: #07080a;
+  --surface-dark: #111318;
+  --muted-on-dark: #9aa3ad;
+  --bg-light: var(--bg);
+  --border-light: var(--border);
+  --muted-on-light: var(--muted);
+
+  --background: var(--bg);
   --foreground: var(--ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-lime: var(--lime);
   --color-ink: var(--ink);
+  --color-blue: var(--blue);
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
 }
@@ -37,28 +42,6 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-}
-
-@property --beam-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes et-spin {
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
-.et-border-beam-layer {
-  background: conic-gradient(
-    from var(--beam-angle),
-    transparent 40%,
-    var(--lime) 50%,
-    transparent 60%
-  );
-  animation: et-spin 4s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
