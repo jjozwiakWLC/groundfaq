@@ -1,13 +1,20 @@
-import { MarketingNav } from "@/components/marketing/MarketingNav";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import type { Locale } from "@/i18n/routing";
 
-export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+type Props = {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+};
+
+export default async function MarketingLayout({ children, params }: Props) {
+  const { locale } = await params;
+
   return (
-    <div className="min-h-full bg-[var(--bg-light)]">
-      <MarketingNav />
-      {children}
-      <footer className="border-t border-[var(--border-light)] px-5 py-8 text-sm text-[var(--muted-on-light)]">
-        © {new Date().getFullYear()} GroundFAQ
-      </footer>
+    <div className="flex min-h-full flex-col bg-[var(--bg)]">
+      <SiteHeader locale={locale as Locale} />
+      <div className="flex-1">{children}</div>
+      <SiteFooter locale={locale as Locale} />
     </div>
   );
 }
