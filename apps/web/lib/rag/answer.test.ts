@@ -79,7 +79,8 @@ describe("generateAnswer", () => {
   });
 
   it("returns unknown when retrieved chunks score too low for the agent's strict mode", async () => {
-    const retrieve = fixtureRetrieve([{ ...HOURS_CHUNK, score: 0.3 }]);
+    // Strict partial gate is 0.28 — stay below it so status is unknown.
+    const retrieve = fixtureRetrieve([{ ...HOURS_CHUNK, score: 0.27 }]);
     const complete = vi.fn(async () => "should never be called");
 
     const result = await generateAnswer({
