@@ -11,7 +11,8 @@
     "build": "pnpm --filter @groundfaq/widget build && pnpm -r --filter '!@groundfaq/widget' build",
     "build:widget": "pnpm --filter @groundfaq/widget build",
     "smoke:crawl": "tsx scripts/smoke-crawl.ts",
-    "seed:demo": "tsx apps/web/scripts/seed-demo-tenant.ts"
+    "seed:demo": "tsx apps/web/scripts/seed-demo-tenant.ts",
+    "seed:cms": "node scripts/patch-payload-loadenv.mjs && tsx apps/web/scripts/seed-cms.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.1"
