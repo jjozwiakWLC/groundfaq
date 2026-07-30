@@ -43,10 +43,3 @@ body {
 .font-display {
   font-family: var(--font-display);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .et-ambient,
-  .et-border-beam-layer {
-    animation: none !important;
-  }
-}
