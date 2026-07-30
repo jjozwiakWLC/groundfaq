@@ -21,6 +21,25 @@
     "register": "Utwórz je",
     "errorInvalid": "Nieprawidłowy e-mail lub hasło."
   },
+  "Contact": {
+    "formTitle": "Wyślij wiadomość",
+    "formSubtitle": "Zwykle odpowiadamy w jeden dzień roboczy.",
+    "name": "Imię i nazwisko",
+    "email": "E-mail",
+    "message": "Wiadomość",
+    "submit": "Wyślij wiadomość",
+    "sending": "Wysyłanie…",
+    "success": "Dziękujemy — wiadomość została wysłana. Odezwiemy się wkrótce.",
+    "errorInvalid": "Sprawdź dane i spróbuj ponownie.",
+    "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie."
+  },
+  "Blog": {
+    "title": "Zasoby",
+    "subtitle": "Poradniki i aktualności o chatbotach FAQ opartych na źródłach.",
+    "readMore": "Czytaj artykuł",
+    "backToIndex": "Wszystkie artykuły",
+    "publishedOn": "Opublikowano {date}"
+  },
   "Dashboard": {
     "title": "Panel",
     "tenant": "Przestrzeń robocza",

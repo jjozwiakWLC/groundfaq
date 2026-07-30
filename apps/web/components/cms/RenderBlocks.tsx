@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/cms/RichTextContent";
 import { HeroChatPreview } from "@/components/marketing/HeroChatPreview";
 import { CTABand } from "@/components/site/CTABand";
 import { FeatureGrid } from "@/components/site/FeatureGrid";
@@ -5,6 +6,16 @@ import { PageHero } from "@/components/site/PageHero";
 import { PricingTable } from "@/components/site/PricingTable";
 import { Steps } from "@/components/site/Steps";
 import { TrustStrip } from "@/components/site/TrustStrip";
+
+export type ChatLabels = {
+  placeholder: string;
+  sendLabel: string;
+  statusConfirmed: string;
+  statusPartial: string;
+  statusUnknown: string;
+  tryAgain: string;
+  aiDisclosure: string;
+};
 
 type Cta = { label?: string | null; href?: string | null };
 
@@ -20,16 +31,6 @@ type Section = {
   items?: unknown[] | null;
   plans?: unknown[] | null;
   content?: unknown;
-};
-
-export type ChatLabels = {
-  placeholder: string;
-  sendLabel: string;
-  statusConfirmed: string;
-  statusPartial: string;
-  statusUnknown: string;
-  tryAgain: string;
-  aiDisclosure: string;
 };
 
 export function RenderBlocks({
@@ -145,7 +146,9 @@ export function RenderBlocks({
             );
 
           case "richText":
-            return null;
+            return section.content ? (
+              <RichTextContent key={key} content={section.content} />
+            ) : null;
 
           default:
             return null;

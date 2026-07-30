@@ -21,6 +21,25 @@
     "register": "Create one",
     "errorInvalid": "Invalid email or password."
   },
+  "Contact": {
+    "formTitle": "Send us a message",
+    "formSubtitle": "We typically reply within one business day.",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "submit": "Send message",
+    "sending": "Sending…",
+    "success": "Thanks — your message was sent. We'll get back to you soon.",
+    "errorInvalid": "Please check your details and try again.",
+    "errorGeneric": "Something went wrong. Please try again."
+  },
+  "Blog": {
+    "title": "Resources",
+    "subtitle": "Guides and updates on grounded FAQ chatbots.",
+    "readMore": "Read article",
+    "backToIndex": "All articles",
+    "publishedOn": "Published {date}"
+  },
   "Dashboard": {
     "title": "Dashboard",
     "tenant": "Workspace",
