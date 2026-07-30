@@ -10,17 +10,17 @@ export default async function RegisterPage({ params }: Props) {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold text-white">{t("title")}</h1>
-      <p className="mt-1 text-sm text-[var(--muted-on-dark)]">{t("subtitle")}</p>
+      <h1 className="text-xl font-semibold text-[var(--ink)]">{t("title")}</h1>
+      <p className="mt-1 text-sm text-[var(--muted)]">{t("subtitle")}</p>
       <div className="mt-6">
         <RegisterForm locale={locale} />
       </div>
-      <p className="mt-6 text-center text-sm text-[var(--muted-on-dark)]">
+      <p className="mt-6 text-center text-sm text-[var(--muted)]">
         {t("hasAccount")}{" "}
         <Link
           href="/login"
           locale={locale}
-          className="font-medium text-[var(--lime)] hover:brightness-110"
+          className="font-medium text-[var(--blue)] hover:underline"
         >
           {t("signIn")}
         </Link>

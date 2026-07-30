@@ -174,7 +174,7 @@ export function HeroChatPreview({
           placeholder={placeholder}
           disabled={loading}
           aria-label={placeholder}
-          className="flex-1 border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:ring-[var(--blue)]"
+          className="flex-1"
         />
         <Button type="submit" disabled={loading || !input.trim()} size="sm">
           {sendLabel}
