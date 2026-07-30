@@ -6,5 +6,5 @@ export default createMiddleware(routing);
 export const config = {
   // Match all pathnames except for API routes, Next.js internals, and
   // paths containing a dot (static files, e.g. favicon.ico).
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  matcher: "/((?!api|admin|_next|_vercel|.*\\..*).*)",
 };
