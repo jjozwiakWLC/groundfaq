@@ -25,10 +25,7 @@ export default buildConfig({
   collections: [Users, Media, Pages, Posts, ContactSubmissions],
   globals: [SiteSettings],
   localization: {
-    locales: [
-      { code: "en", label: "English" },
-      { code: "pl", label: "Polski" },
-    ],
+    locales: [{ code: "en", label: "English" }],
     defaultLocale: "en",
     fallback: true,
   },

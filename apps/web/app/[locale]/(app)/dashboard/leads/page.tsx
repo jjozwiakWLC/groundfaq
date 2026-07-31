@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { leads } from "@groundfaq/db";
-import { redirect } from "@/i18n/routing";
+import { Link, redirect } from "@/i18n/routing";
 import { getDashboardContext } from "@/lib/dashboard-context";
 import { db } from "@/lib/db";
 
@@ -43,6 +43,14 @@ export default async function LeadsPage({ params }: Props) {
                 {lead.email ? <span>{lead.email}</span> : null}
                 {lead.phone ? <span>{lead.phone}</span> : null}
                 <span>{lead.createdAt.toLocaleString(locale)}</span>
+                {lead.conversationId ? (
+                  <Link
+                    href={`/dashboard/conversations/${lead.conversationId}`}
+                    className="text-blue-600 hover:underline"
+                  >
+                    {t("viewConversation")}
+                  </Link>
+                ) : null}
               </div>
               {lead.note ? <p className="text-sm text-slate-600">{lead.note}</p> : null}
             </li>

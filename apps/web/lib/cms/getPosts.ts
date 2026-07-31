@@ -1,6 +1,6 @@
 import { getCms } from "./getPayload";
 
-export async function getPublishedPosts(locale: "en" | "pl") {
+export async function getPublishedPosts(locale: "en" = "en") {
   const payload = await getCms();
   const result = await payload.find({
     collection: "posts",
@@ -11,7 +11,7 @@ export async function getPublishedPosts(locale: "en" | "pl") {
   return result.docs;
 }
 
-export async function getPostBySlug(slug: string, locale: "en" | "pl") {
+export async function getPostBySlug(slug: string, locale: "en" = "en") {
   const payload = await getCms();
   const result = await payload.find({
     collection: "posts",

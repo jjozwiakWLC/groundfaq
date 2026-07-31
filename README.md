@@ -71,8 +71,8 @@ pnpm dev:worker
 The worker crawls URLs, parses uploaded files, and generates embeddings — it needs Postgres,
 Redis (from `docker compose up -d`), and a real `OPENAI_API_KEY` in `.env`.
 
-Visit `http://localhost:3000` — unauthenticated visitors see the marketing landing at `/en`
-(or `/pl`); signed-in users go to `/dashboard`. Use `/en/register` to create a company
+Visit `http://localhost:3332` — unauthenticated visitors see the marketing landing at `/en`
+; signed-in users go to `/dashboard`. Use `/en/register` to create a company
 workspace, which also creates a default agent with a `wk_...` widget key shown on the dashboard.
 
 ### Sources API
@@ -128,7 +128,7 @@ Run through this after `docker compose up`, `pnpm db:migrate`, `pnpm seed:demo`,
 6. **Verify lead in dashboard** — Submit the lead form; confirm it appears under dashboard → Leads.
 7. **Second tenant isolation** — Register a second workspace. Confirm tenant B cannot see tenant A's sources, conversations, or leads (dashboard scoped to own tenant only).
 8. **Demo page** — Visit `/en/demo`; seeded question (e.g. “How long does shipping take?”) returns a grounded answer.
-9. **Marketing** — Landing (`/en`, `/pl`) and pricing (`/en/pricing`) load.
+9. **Marketing** — Landing (`/en`) and pricing (`/en/pricing`) load.
 
 ### Automated tenancy test
 

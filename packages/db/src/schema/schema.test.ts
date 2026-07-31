@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getTableColumns, getTableName } from "drizzle-orm";
-import { tenants, users, memberships, agents } from "./tenancy";
+import { tenants, users, memberships, tenantInvites, agents } from "./tenancy";
 import { sources, documents, chunks } from "./knowledge";
 import { conversations, messages, leads, knowledgeGaps } from "./chat";
 import { jobs, usageEvents } from "./jobs";
@@ -10,6 +10,7 @@ describe("schema", () => {
     expect(getTableName(tenants)).toBe("tenants");
     expect(getTableName(users)).toBe("users");
     expect(getTableName(memberships)).toBe("memberships");
+    expect(getTableName(tenantInvites)).toBe("tenant_invites");
     expect(getTableName(agents)).toBe("agents");
     expect(getTableName(sources)).toBe("sources");
     expect(getTableName(documents)).toBe("documents");
@@ -25,6 +26,7 @@ describe("schema", () => {
   it("scopes every tenant-owned table with tenant_id", () => {
     const tenantOwned = [
       memberships,
+      tenantInvites,
       agents,
       sources,
       documents,

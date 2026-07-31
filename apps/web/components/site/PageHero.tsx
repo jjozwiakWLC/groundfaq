@@ -14,6 +14,7 @@ export function PageHero({
   secondaryCta,
   chat,
   disclosure,
+  freemiumHint,
 }: {
   brandName: string;
   headline?: string | null;
@@ -22,6 +23,7 @@ export function PageHero({
   secondaryCta?: Cta | null;
   chat?: React.ReactNode;
   disclosure?: React.ReactNode;
+  freemiumHint?: string | null;
 }) {
   const reduce = useReducedMotion();
   const fade = (delay: number) =>
@@ -34,8 +36,12 @@ export function PageHero({
         };
 
   return (
-    <section className="border-b border-[var(--border)] bg-[var(--bg)]">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-2 lg:items-center lg:py-20">
+    <section className="relative overflow-hidden border-b border-[var(--border)]">
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_20%_10%,rgba(37,99,235,0.12),transparent_55%),radial-gradient(ellipse_70%_50%_at_90%_20%,rgba(245,158,11,0.08),transparent_50%),linear-gradient(180deg,#f7f9fc_0%,#fafafa_55%,#ffffff_100%)]"
+        aria-hidden
+      />
+      <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-2 lg:items-center lg:py-20">
         <div>
           <motion.div
             {...fade(0)}
@@ -46,35 +52,52 @@ export function PageHero({
           {headline ? (
             <motion.h1
               {...fade(0.1)}
-              className="mt-4 max-w-[22ch] font-display text-2xl font-medium tracking-tight text-[var(--ink)] md:text-3xl"
+              className="mt-5 max-w-[24ch] font-display text-2xl font-medium leading-tight tracking-tight text-[var(--ink)] md:text-3xl"
             >
               {headline}
             </motion.h1>
           ) : null}
           {subcopy ? (
-            <motion.p {...fade(0.18)} className="mt-4 max-w-md text-base text-[var(--muted)]">
+            <motion.p {...fade(0.18)} className="mt-4 max-w-md text-base leading-relaxed text-[var(--muted)]">
               {subcopy}
             </motion.p>
           ) : null}
           {primaryCta?.label || secondaryCta?.label ? (
             <motion.div {...fade(0.26)} className="mt-8 flex flex-wrap gap-3">
               {primaryCta?.label && primaryCta.href ? (
-                <Button asChild>
-                  <Link href={primaryCta.href as "/"}>{primaryCta.label}</Link>
+                <Button asChild size="lg">
+                  <Link href={primaryCta.href as "/"} data-cta="start-free">
+                    {primaryCta.label}
+                  </Link>
                 </Button>
               ) : null}
               {secondaryCta?.label && secondaryCta.href ? (
-                <Button asChild variant="secondary">
-                  <Link href={secondaryCta.href as "/"}>{secondaryCta.label}</Link>
-                </Button>
+                secondaryCta.href.startsWith("#") ? (
+                  <Button asChild variant="secondary" size="lg">
+                    <a href={secondaryCta.href} data-cta="try-demo">
+                      {secondaryCta.label}
+                    </a>
+                  </Button>
+                ) : (
+                  <Button asChild variant="secondary" size="lg">
+                    <Link href={secondaryCta.href as "/"} data-cta="try-demo">
+                      {secondaryCta.label}
+                    </Link>
+                  </Button>
+                )
               ) : null}
             </motion.div>
+          ) : null}
+          {freemiumHint ? (
+            <motion.p {...fade(0.32)} className="mt-4 text-xs text-[var(--muted)]">
+              {freemiumHint}
+            </motion.p>
           ) : null}
         </div>
 
         {chat ? (
-          <motion.div {...fade(0.34)}>
-            <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+          <motion.div {...fade(0.34)} id="live-demo" className="scroll-mt-24">
+            <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]/90 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.35)] backdrop-blur-sm">
               {chat}
             </div>
             {disclosure ? (

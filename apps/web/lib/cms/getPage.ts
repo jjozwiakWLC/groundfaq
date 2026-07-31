@@ -4,7 +4,7 @@ export function normalizePageSlug(slug: string): string {
   return s;
 }
 
-export async function getPageBySlug(slug: string, locale: "en" | "pl") {
+export async function getPageBySlug(slug: string, locale: "en" = "en") {
   const { getCms } = await import("./getPayload");
   const payload = await getCms();
   const normalized = normalizePageSlug(slug);

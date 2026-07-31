@@ -34,10 +34,7 @@ export const ContactSubmissions: CollectionConfig = {
       name: "locale",
       type: "select",
       required: true,
-      options: [
-        { label: "English", value: "en" },
-        { label: "Polski", value: "pl" },
-      ],
+      options: [{ label: "English", value: "en" }],
     },
     {
       name: "createdAt",

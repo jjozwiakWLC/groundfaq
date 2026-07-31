@@ -35,8 +35,18 @@ export default async function SettingsPage({ params }: Props) {
       <section className="rounded-lg border border-slate-200 bg-white p-6">
         <AgentSettingsForm
           locale={locale}
+          agentName={agent.name}
           strictMode={agent.strictMode}
           brandColor={agent.brandColor ?? "#0F766E"}
+          smallTalkEnabled={agent.smallTalkEnabled}
+          suggestedQuestions={agent.suggestedQuestions ?? []}
+          citationMode={agent.citationMode ?? "inline_collapsed"}
+          displayName={agent.displayName ?? ""}
+          logoUrl={agent.logoUrl ?? ""}
+          widgetPosition={agent.widgetPosition ?? "bottom-right"}
+          headerSubtitle={agent.headerSubtitle ?? ""}
+          welcomeMessage={agent.welcomeMessage ?? ""}
+          leadFormEnabled={agent.leadFormEnabled}
         />
       </section>
     </div>

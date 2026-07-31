@@ -1,16 +1,28 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
-import { sources } from "@groundfaq/db";
-import { redirect } from "@/i18n/routing";
+import { documents, sources } from "@groundfaq/db";
+import { Link, redirect } from "@/i18n/routing";
 import { getDashboardContext } from "@/lib/dashboard-context";
 import { db } from "@/lib/db";
 import { StatusBadge } from "../status-badge";
 import { AddUrlForm } from "./add-url-form";
 import { UploadFileForm } from "./upload-file-form";
+import { ResyncSourceButton } from "./resync-source-button";
+import { SourcesAutoRefresh } from "./sources-auto-refresh";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+function humanizeSourceError(raw: string | null, t: (key: string) => string): string | null {
+  if (!raw) return null;
+  if (raw.startsWith("robots_disallow:")) return t("errorRobots");
+  if (raw.startsWith("no_pages:")) return t("errorNoPages");
+  if (raw.startsWith("no_text:")) return t("errorNoText");
+  if (raw.includes("queue") || raw.includes("ECONNREFUSED")) return t("errorQueue");
+  if (raw.includes("OPENAI") || raw.toLowerCase().includes("embedding")) return t("errorEmbed");
+  return raw;
+}
 
 export default async function SourcesPage({ params }: Props) {
   const { locale } = await params;
@@ -28,6 +40,22 @@ export default async function SourcesPage({ params }: Props) {
     .where(and(eq(sources.tenantId, ctx.tenantId), eq(sources.agentId, ctx.agentId)))
     .orderBy(desc(sources.createdAt));
 
+  const counts =
+    rows.length === 0
+      ? []
+      : await db
+          .select({
+            sourceId: documents.sourceId,
+            pageCount: sql<number>`count(*)::int`,
+          })
+          .from(documents)
+          .where(
+            and(eq(documents.tenantId, ctx.tenantId), eq(documents.agentId, ctx.agentId))
+          )
+          .groupBy(documents.sourceId);
+
+  const pageCountBySource = new Map(counts.map((c) => [c.sourceId, c.pageCount]));
+
   const statusLabels = {
     pending: tStatus("pending"),
     crawling: tStatus("crawling"),
@@ -35,11 +63,17 @@ export default async function SourcesPage({ params }: Props) {
     error: tStatus("error"),
   };
 
+  const indexing = rows.some((s) => s.status === "pending" || s.status === "crawling");
+
   return (
     <div className="space-y-8">
+      <SourcesAutoRefresh active={indexing} />
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">{t("title")}</h1>
         <p className="mt-1 text-sm text-slate-600">{t("description")}</p>
+        {indexing ? (
+          <p className="mt-2 text-xs text-amber-800">{t("indexingHint")}</p>
+        ) : null}
       </div>
 
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-6">
@@ -67,22 +101,50 @@ export default async function SourcesPage({ params }: Props) {
           <p className="text-sm text-slate-500">{t("empty")}</p>
         ) : (
           <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-            {rows.map((source) => (
-              <li key={source.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-900">
-                    {source.url ?? source.filename ?? source.type}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {source.type} · {source.createdAt.toLocaleDateString(locale)}
-                  </p>
-                  {source.errorMessage ? (
-                    <p className="mt-1 text-xs text-red-600">{source.errorMessage}</p>
-                  ) : null}
-                </div>
-                <StatusBadge status={source.status} labels={statusLabels} />
-              </li>
-            ))}
+            {rows.map((source) => {
+              const friendlyError = humanizeSourceError(source.errorMessage, t);
+              const canResync =
+                source.type === "url" &&
+                Boolean(source.url) &&
+                (source.status === "ready" || source.status === "error");
+              const pageCount = pageCountBySource.get(source.id) ?? 0;
+              return (
+                <li
+                  key={source.id}
+                  className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-slate-900">
+                      {source.url ?? source.filename ?? source.type}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {source.type}
+                      {` · ${t("pagesCount", { count: pageCount })}`}
+                      {source.lastCrawledAt
+                        ? ` · ${t("lastCrawled")}: ${source.lastCrawledAt.toLocaleString(locale)}`
+                        : ` · ${source.createdAt.toLocaleDateString(locale)}`}
+                    </p>
+                    {friendlyError ? (
+                      <p className="mt-1 text-xs text-red-600">{friendlyError}</p>
+                    ) : null}
+                    {pageCount > 0 || source.type === "url" ? (
+                      <Link
+                        href={`/dashboard/sources/${source.id}`}
+                        className="mt-1.5 inline-block text-xs font-semibold text-[var(--blue)] hover:underline"
+                      >
+                        {t("viewPages")}
+                      </Link>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={source.status} labels={statusLabels} />
+                    {canResync ? (
+                      <ResyncSourceButton agentId={ctx.agentId} sourceId={source.id} />
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

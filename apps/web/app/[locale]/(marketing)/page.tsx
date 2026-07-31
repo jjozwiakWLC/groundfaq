@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "@/i18n/routing";
 import { RenderBlocks } from "@/components/cms/RenderBlocks";
 import { getPageBySlug } from "@/lib/cms/getPage";
 import { getSiteSettings } from "@/lib/cms/getSiteSettings";
-import { auth } from "@/lib/auth";
 import type { Locale } from "@/i18n/routing";
 
 type Props = {
@@ -23,11 +21,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MarketingHomePage({ params }: Props) {
   const { locale } = await params;
-  const session = await auth();
-
-  if (session?.user) {
-    return redirect({ href: "/dashboard", locale });
-  }
 
   const [page, settings, t] = await Promise.all([
     getPageBySlug("home", locale as Locale),
@@ -36,13 +29,17 @@ export default async function MarketingHomePage({ params }: Props) {
   ]);
 
   const chatLabels = {
+    locale: "en" as const,
     placeholder: t("chatPlaceholder"),
     sendLabel: t("chatSend"),
     statusConfirmed: t("statusConfirmed"),
     statusPartial: t("statusPartial"),
     statusUnknown: t("statusUnknown"),
+    sourcesLabel: t("sourcesLabel"),
     tryAgain: t("chatError"),
+    usageLimitExceeded: t("usageLimitExceeded"),
     aiDisclosure: t("aiDisclosure"),
+    freemiumHint: t("freemiumHint"),
   };
 
   return (

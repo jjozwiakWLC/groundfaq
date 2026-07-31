@@ -1,7 +1,7 @@
 # GroundFAQ Sales Landing — Design Spec
 
 **Date:** 2026-07-29  
-**Status:** Draft for user review  
+**Status:** Approved — implemented  
 **Scope:** Replace MVP marketing placeholder at `/[locale]` with a conversion-focused sales landing. English is the source-of-truth copy; Polish follows at equal quality after EN ships (same structure).
 
 ## 1. Decisions locked in

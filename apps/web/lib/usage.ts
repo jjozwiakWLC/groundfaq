@@ -1,13 +1,23 @@
 import { and, eq, gte, sql } from "drizzle-orm";
-import { usageEvents } from "@groundfaq/db";
+import { tenants, usageEvents } from "@groundfaq/db";
 import { db } from "./db";
+import { getMessageLimit, normalizePlan, type PlanId } from "./plans";
 
-/** Soft Free-tier cap — enforced before each chat; upgrade path is Plan B (Stripe). */
+/** @deprecated Prefer getMessageLimit(plan) — kept for Free-tier marketing copy. */
 export const FREE_MONTHLY_MESSAGE_LIMIT = 50;
 
 function startOfCurrentMonthUtc(): Date {
   const now = new Date();
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+export async function getTenantPlan(tenantId: string): Promise<PlanId> {
+  const [row] = await db
+    .select({ plan: tenants.plan })
+    .from(tenants)
+    .where(eq(tenants.id, tenantId))
+    .limit(1);
+  return normalizePlan(row?.plan);
 }
 
 export async function countMonthlyMessages(tenantId: string): Promise<number> {
@@ -26,8 +36,11 @@ export async function countMonthlyMessages(tenantId: string): Promise<number> {
 }
 
 export async function isOverMessageLimit(tenantId: string): Promise<boolean> {
+  const plan = await getTenantPlan(tenantId);
+  const limit = getMessageLimit(plan);
+  if (limit === null) return false;
   const count = await countMonthlyMessages(tenantId);
-  return count >= FREE_MONTHLY_MESSAGE_LIMIT;
+  return count >= limit;
 }
 
 export async function recordMessageUsage(tenantId: string, agentId: string): Promise<void> {

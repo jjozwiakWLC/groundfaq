@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import type { Locale } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { LocaleSwitcher } from "./LocaleSwitcher";
-
 type NavItem = {
   label?: string | null;
   href?: string | null;
@@ -17,7 +16,7 @@ type NavItem = {
 export function SiteHeaderClient({
   brandName,
   nav,
-  locale,
+  locale: _locale,
   isLoggedIn,
 }: {
   brandName: string;
@@ -25,6 +24,7 @@ export function SiteHeaderClient({
   locale: Locale;
   isLoggedIn: boolean;
 }) {
+  const t = useTranslations("Marketing.nav");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -68,10 +68,9 @@ export function SiteHeaderClient({
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
-            <LocaleSwitcher locale={locale} />
             {isLoggedIn ? (
               <Button asChild size="sm">
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href="/dashboard">{t("dashboard")}</Link>
               </Button>
             ) : (
               <>
@@ -79,10 +78,10 @@ export function SiteHeaderClient({
                   href="/login"
                   className="text-sm text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
                 >
-                  Sign in
+                  {t("login")}
                 </Link>
                 <Button asChild size="sm">
-                  <Link href="/register">Get started</Link>
+                  <Link href="/register">{t("register")}</Link>
                 </Button>
               </>
             )}
@@ -129,23 +128,22 @@ export function SiteHeaderClient({
               </ul>
             </nav>
             <div className="space-y-4 border-t border-[var(--border)] px-5 py-5">
-              <LocaleSwitcher locale={locale} />
               {isLoggedIn ? (
                 <Button asChild className="w-full">
                   <Link href="/dashboard" onClick={() => setOpen(false)}>
-                    Dashboard
+                    {t("dashboard")}
                   </Link>
                 </Button>
               ) : (
                 <div className="flex flex-col gap-2">
                   <Button asChild variant="ghost" className="w-full">
                     <Link href="/login" onClick={() => setOpen(false)}>
-                      Sign in
+                      {t("login")}
                     </Link>
                   </Button>
                   <Button asChild className="w-full">
                     <Link href="/register" onClick={() => setOpen(false)}>
-                      Get started
+                      {t("register")}
                     </Link>
                   </Button>
                 </div>

@@ -1,17 +1,28 @@
 /**
- * Seeds a public demo tenant with FAQ chunks for the /demo page widget.
+ * Seeds a public demo tenant with FAQ chunks + a dashboard login user.
  *
  * Usage:
  *   pnpm seed:demo
  *
  * Requires Postgres via DATABASE_URL (see apps/web/.env.local).
+ *
+ * App login (not Payload /admin):
+ *   demo@groundfaq.app / demo-password
  */
 import "dotenv/config";
 import { createHash } from "node:crypto";
+import { hash } from "bcryptjs";
 import { eq, sql } from "drizzle-orm";
-import { agents, chunks, documents, sources, tenants } from "@groundfaq/db";
+import { agents, chunks, documents, memberships, sources, tenants, users } from "@groundfaq/db";
 import { client, db } from "../lib/db";
-import { DEMO_AGENT_NAME, DEMO_TENANT_NAME, DEMO_WIDGET_KEY } from "./demo-constants";
+import {
+  DEMO_AGENT_NAME,
+  DEMO_SUGGESTED_QUESTIONS,
+  DEMO_TENANT_NAME,
+  DEMO_USER_EMAIL,
+  DEMO_USER_PASSWORD,
+  DEMO_WIDGET_KEY,
+} from "./demo-constants";
 
 const DEMO_SOURCE_URL = "https://demo.groundfaq.app/faq";
 
@@ -54,6 +65,49 @@ function sha256Hex(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
+async function ensureDemoUser(tenantId: string) {
+  const passwordHash = await hash(DEMO_USER_PASSWORD, 10);
+  const [existing] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, DEMO_USER_EMAIL))
+    .limit(1);
+
+  let userId = existing?.id;
+  if (!userId) {
+    const [created] = await db
+      .insert(users)
+      .values({
+        email: DEMO_USER_EMAIL,
+        name: "Demo Owner",
+        passwordHash,
+      })
+      .returning();
+    userId = created.id;
+  } else {
+    await db
+      .update(users)
+      .set({ passwordHash, name: existing.name ?? "Demo Owner" })
+      .where(eq(users.id, userId));
+  }
+
+  const [membership] = await db
+    .select()
+    .from(memberships)
+    .where(eq(memberships.userId, userId))
+    .limit(1);
+
+  if (!membership) {
+    await db.insert(memberships).values({
+      tenantId,
+      userId,
+      role: "owner",
+    });
+  } else if (membership.tenantId !== tenantId) {
+    // Keep existing membership; demo user should own the demo tenant when freshly created.
+  }
+}
+
 async function main() {
   await client`select 1`.catch((err) => {
     throw new Error(
@@ -68,12 +122,37 @@ async function main() {
     .limit(1);
 
   if (existingAgent) {
+    await db
+      .update(agents)
+      .set({
+        smallTalkEnabled: true,
+        suggestedQuestions: DEMO_SUGGESTED_QUESTIONS,
+        citationMode: "inline_collapsed",
+        displayName: "Acme FAQ",
+        headerSubtitle: "Odpowiedzi ze źródeł",
+        welcomeMessage:
+          "Hej! Zapytaj o wysyłkę, zwroty, cennik albo godziny wsparcia — odpowiem z FAQ Acme, z cytatem. Jak nie wiem, zbieram kontakt zamiast zgadywać.",
+        leadFormEnabled: true,
+        widgetPosition: "bottom-right",
+      })
+      .where(eq(agents.id, existingAgent.id));
+    // Public demo must not die on Free 50/mo during ads traffic / QA.
+    await db
+      .update(tenants)
+      .set({ plan: "growth" })
+      .where(eq(tenants.id, existingAgent.tenantId));
+    await ensureDemoUser(existingAgent.tenantId);
     console.log(`Demo tenant already seeded (widget key: ${DEMO_WIDGET_KEY}).`);
+    console.log(`✅ Ensured small-talk + app login: ${DEMO_USER_EMAIL} / ${DEMO_USER_PASSWORD}`);
+    console.log(`   Payload CMS is separate: http://localhost:3332/admin`);
     return;
   }
 
   await db.transaction(async (tx) => {
-    const [tenant] = await tx.insert(tenants).values({ name: DEMO_TENANT_NAME }).returning();
+    const [tenant] = await tx
+      .insert(tenants)
+      .values({ name: DEMO_TENANT_NAME, plan: "growth" })
+      .returning();
     const [agent] = await tx
       .insert(agents)
       .values({
@@ -82,6 +161,14 @@ async function main() {
         widgetKey: DEMO_WIDGET_KEY,
         strictMode: "balanced",
         brandColor: "#0F766E",
+        smallTalkEnabled: true,
+        suggestedQuestions: DEMO_SUGGESTED_QUESTIONS,
+        citationMode: "inline_collapsed",
+        displayName: "Acme FAQ",
+        headerSubtitle: "Odpowiedzi ze źródeł",
+        welcomeMessage:
+          "Hej! Zapytaj o wysyłkę, zwroty, cennik albo godziny wsparcia — odpowiem z FAQ Acme, z cytatem. Jak nie wiem, zbieram kontakt zamiast zgadywać.",
+        leadFormEnabled: true,
       })
       .returning();
 
@@ -128,7 +215,17 @@ async function main() {
     );
   });
 
+  const [agent] = await db
+    .select()
+    .from(agents)
+    .where(eq(agents.widgetKey, DEMO_WIDGET_KEY))
+    .limit(1);
+  if (!agent) throw new Error("Demo agent missing after seed");
+  await ensureDemoUser(agent.tenantId);
+
   console.log(`✅ Demo tenant seeded with widget key: ${DEMO_WIDGET_KEY}`);
+  console.log(`   App login: ${DEMO_USER_EMAIL} / ${DEMO_USER_PASSWORD}`);
+  console.log(`   Payload CMS: http://localhost:3332/admin (admin@groundfaq.local)`);
   console.log(`   Visit /en/demo after starting the web app.`);
 }
 

@@ -24,13 +24,17 @@ export async function loadMarketingPage(slug: string, locale: Locale) {
   ]);
 
   const chatLabels: ChatLabels = {
+    locale: "en",
     placeholder: t("chatPlaceholder"),
     sendLabel: t("chatSend"),
     statusConfirmed: t("statusConfirmed"),
     statusPartial: t("statusPartial"),
     statusUnknown: t("statusUnknown"),
+    sourcesLabel: t("sourcesLabel"),
     tryAgain: t("chatError"),
+    usageLimitExceeded: t("usageLimitExceeded"),
     aiDisclosure: t("aiDisclosure"),
+    freemiumHint: t("freemiumHint"),
   };
 
   return { page, settings, chatLabels };

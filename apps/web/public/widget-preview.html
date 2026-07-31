@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GroundFAQ widget preview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #0c0f0c;
+        --muted: #5c6470;
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --border: #e5e7eb;
+        --blue: #2563eb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse 80% 50% at 10% 0%, #dbeafe 0%, transparent 55%),
+          radial-gradient(ellipse 60% 40% at 100% 10%, #e2e8f0 0%, transparent 50%),
+          var(--bg);
+      }
+      main {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem 6rem;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.75rem;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 1.25rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .card {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 1rem;
+        padding: 1.25rem 1.35rem;
+        box-shadow: 0 1px 0 rgba(12, 15, 12, 0.04);
+      }
+      .card h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.05rem;
+      }
+      .card ul {
+        margin: 0;
+        padding-left: 1.1rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .hint {
+        margin-top: 1.5rem;
+        font-size: 0.875rem;
+      }
+      .hint code {
+        font-size: 0.8rem;
+        background: #eef2ff;
+        color: var(--blue);
+        padding: 0.1rem 0.35rem;
+        border-radius: 0.35rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Widget preview</h1>
+      <p>
+        Dummy page to check the GroundFAQ bubble. Open the chat in the corner —
+        answers should come from your indexed sources.
+      </p>
+      <div class="card">
+        <h2>Acme Help Center</h2>
+        <ul>
+          <li>Shipping usually takes 2–4 business days.</li>
+          <li>Returns are accepted within 30 days.</li>
+          <li>Ask the assistant anything about this site.</li>
+        </ul>
+      </div>
+      <p class="hint">
+        Serving from <code>http://localhost:3332/widget-preview.html</code>
+      </p>
+    </main>
+
+    <script
+      src="http://localhost:3332/widget.js"
+      data-widget-key="wk_mhMW6hxr1f8B8xQM9No7s"
+      data-api-base="http://localhost:3332"
+      async
+    ></script>
+  </body>
+</html>

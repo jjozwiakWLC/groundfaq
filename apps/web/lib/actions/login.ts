@@ -9,7 +9,15 @@ const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("invalid"),
   password: z.string().min(1, "invalid"),
   locale: z.enum(locales),
+  callbackUrl: z.string().optional(),
 });
+
+function safeCallbackUrl(raw: string | undefined, locale: string): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return `/${locale}/dashboard`;
+  }
+  return raw;
+}
 
 export type LoginState = { error: string } | undefined;
 
@@ -21,19 +29,20 @@ export async function loginAction(
     email: formData.get("email"),
     password: formData.get("password"),
     locale: formData.get("locale"),
+    callbackUrl: formData.get("callbackUrl") || undefined,
   });
 
   if (!parsed.success) {
     return { error: "invalid" };
   }
 
-  const { email, password, locale } = parsed.data;
+  const { email, password, locale, callbackUrl } = parsed.data;
 
   try {
     await signIn("credentials", {
       email,
       password,
-      redirectTo: `/${locale}/dashboard`,
+      redirectTo: safeCallbackUrl(callbackUrl, locale),
     });
   } catch (err) {
     if (err instanceof AuthError) {

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { agents, memberships, tenants } from "@groundfaq/db";
 import { auth } from "./auth";
 import { db } from "./db";
+import { normalizePlan, type PlanId } from "./plans";
 
 export type DashboardContext = {
   userId: string;
@@ -10,6 +11,9 @@ export type DashboardContext = {
   agentId: string;
   agentName: string;
   widgetKey: string;
+  plan: PlanId;
+  onboardingCompletedAt: Date | null;
+  stripeCustomerId: string | null;
 };
 
 /**
@@ -55,5 +59,8 @@ export async function getDashboardContext(): Promise<DashboardContext | null> {
     agentId: agent.id,
     agentName: agent.name,
     widgetKey: agent.widgetKey,
+    plan: normalizePlan(tenant.plan),
+    onboardingCompletedAt: tenant.onboardingCompletedAt ?? null,
+    stripeCustomerId: tenant.stripeCustomerId ?? null,
   };
 }

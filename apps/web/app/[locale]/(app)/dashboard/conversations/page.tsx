@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { conversations, messages } from "@groundfaq/db";
-import { redirect } from "@/i18n/routing";
+import { Link, redirect } from "@/i18n/routing";
 import { getDashboardContext } from "@/lib/dashboard-context";
 import { db } from "@/lib/db";
 import { StatusBadge } from "../status-badge";
@@ -29,21 +29,29 @@ export default async function ConversationsPage({ params }: Props) {
 
   const conversationIds = rows.map((row) => row.id);
 
-  const assistantMessages =
+  const allMessages =
     conversationIds.length > 0
       ? await db
           .select()
           .from(messages)
-          .where(
-            and(inArray(messages.conversationId, conversationIds), eq(messages.role, "assistant"))
-          )
+          .where(inArray(messages.conversationId, conversationIds))
           .orderBy(desc(messages.createdAt))
       : [];
 
   const latestStatusByConversation = new Map<string, string>();
-  for (const message of assistantMessages) {
-    if (!latestStatusByConversation.has(message.conversationId) && message.status) {
+  const latestUserPreview = new Map<string, string>();
+
+  for (const message of allMessages) {
+    if (
+      message.role === "assistant" &&
+      message.status &&
+      !latestStatusByConversation.has(message.conversationId)
+    ) {
       latestStatusByConversation.set(message.conversationId, message.status);
+    }
+    if (message.role === "user" && !latestUserPreview.has(message.conversationId)) {
+      const preview = message.content.trim().slice(0, 120);
+      latestUserPreview.set(message.conversationId, preview || t("emptyPreview"));
     }
   }
 
@@ -66,22 +74,25 @@ export default async function ConversationsPage({ params }: Props) {
         <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
           {rows.map((conversation) => {
             const status = latestStatusByConversation.get(conversation.id);
+            const preview = latestUserPreview.get(conversation.id) ?? t("emptyPreview");
             return (
-              <li
-                key={conversation.id}
-                className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="font-mono text-xs text-slate-500">{conversation.id}</p>
-                  <p className="text-sm text-slate-700">
-                    {t("updated")}: {conversation.updatedAt.toLocaleString(locale)}
-                  </p>
-                </div>
-                {status ? (
-                  <StatusBadge status={status} labels={statusLabels} />
-                ) : (
-                  <span className="text-xs text-slate-400">{t("noReply")}</span>
-                )}
+              <li key={conversation.id}>
+                <Link
+                  href={`/dashboard/conversations/${conversation.id}`}
+                  className="flex flex-col gap-2 px-4 py-3 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-900">{preview}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {t("updated")}: {conversation.updatedAt.toLocaleString(locale)}
+                    </p>
+                  </div>
+                  {status ? (
+                    <StatusBadge status={status} labels={statusLabels} />
+                  ) : (
+                    <span className="text-xs text-slate-400">{t("noReply")}</span>
+                  )}
+                </Link>
               </li>
             );
           })}

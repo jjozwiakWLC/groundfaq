@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { AgentAccessError, getAgentForMember } from "@/lib/agents";
 import { crawlQueue } from "@/lib/queues";
+import { assertCanAddUrlSource } from "@/lib/source-limits";
 import { isBlockedUrl } from "@/lib/ssrf";
 
 type RouteContext = { params: Promise<{ agentId: string }> };
@@ -73,6 +74,14 @@ export async function POST(request: Request, { params }: RouteContext) {
     return NextResponse.json({ error: "url_not_allowed" }, { status: 400 });
   }
 
+  const limit = await assertCanAddUrlSource(agent.tenantId, agent.id);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: limit.error, max: limit.max },
+      { status: 403 }
+    );
+  }
+
   const [source] = await db
     .insert(sources)
     .values({
@@ -91,7 +100,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       agentId: agent.id,
       type: "crawl",
       status: "pending",
-      payload: { sourceId: source.id, url },
+      payload: { sourceId: source.id, url, maxPages: limit.maxPages },
     })
     .returning();
 
@@ -102,6 +111,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       agentId: agent.id,
       tenantId: agent.tenantId,
       url,
+      maxPages: limit.maxPages,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "queue_enqueue_failed";

@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { agents, conversations, leads } from "@groundfaq/db";
+import { agents, conversations, leads, memberships, users } from "@groundfaq/db";
 import { db } from "@/lib/db";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { corsPreflight, withCors } from "@/lib/cors";
+import { sendLeadNotification } from "@/lib/email/send";
+import { appDashboardUrl } from "@/lib/notify/owner";
 
 const leadRequestSchema = z.object({
   widgetKey: z.string().trim().min(1, "widget_key_required"),
@@ -76,6 +78,9 @@ export async function POST(request: Request) {
   }
 
   const summary = note?.trim() || "Lead from widget";
+  const leadEmail = email?.trim() || null;
+  const leadPhone = phone?.trim() || null;
+  const leadNote = note?.trim() || null;
 
   const [lead] = await db
     .insert(leads)
@@ -83,12 +88,34 @@ export async function POST(request: Request) {
       tenantId: agent.tenantId,
       agentId: agent.id,
       conversationId: conversation.id,
-      email: email?.trim() || null,
-      phone: phone?.trim() || null,
-      note: note?.trim() || null,
+      email: leadEmail,
+      phone: leadPhone,
+      note: leadNote,
       summary,
     })
     .returning({ id: leads.id });
+
+  try {
+    const [owner] = await db
+      .select({ email: users.email })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .where(eq(memberships.tenantId, agent.tenantId))
+      .limit(1);
+
+    if (owner?.email) {
+      await sendLeadNotification({
+        to: owner.email,
+        summary,
+        email: leadEmail,
+        phone: leadPhone,
+        note: leadNote,
+        leadsUrl: appDashboardUrl("/dashboard/leads"),
+      });
+    }
+  } catch (error) {
+    console.error("[leads] notify failed", error);
+  }
 
   return withCors(NextResponse.json({ id: lead.id }));
 }

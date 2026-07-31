@@ -17,6 +17,7 @@ import {
   assertJobContext,
   tenancyScope,
 } from "../lib/validate-job-context";
+import { fetchRobotsRules, filterUrlsByRobots, isPathAllowedByRobots } from "../lib/robots";
 
 export type CrawlJobData = {
   jobId: string;
@@ -24,24 +25,20 @@ export type CrawlJobData = {
   agentId: string;
   tenantId: string;
   url: string;
+  /** Plan-aware page cap from the web app; defaults to 40 for older jobs. */
+  maxPages?: number;
 };
 
 export type CrawlResult = { pagesCrawled: number; documentsIngested: number };
 
-// v1 crawl limits: MVP scope, not yet plan-tiered (see plan doc Task 5).
-const MAX_PAGES = 25;
+const DEFAULT_MAX_PAGES = 40;
 const MAX_DEPTH = 2;
 
 type DiscoveredPage = { url: string; html?: string };
 
 /**
- * Runs a single crawl job end-to-end: discover pages (sitemap.xml, else a
- * same-host BFS capped at MAX_PAGES/MAX_DEPTH), extract + chunk each page's
- * main text, and enqueue an embed job per newly-ingested document.
- *
- * NOTE: robots.txt is intentionally NOT consulted in v1 — documented as a
- * known gap in apps/worker/README.md; revisit before crawling third-party
- * domains at any real scale.
+ * Runs a single crawl job: robots.txt → sitemap or BFS (capped), extract + chunk,
+ * enqueue embeds.
  */
 export async function runCrawl(data: CrawlJobData): Promise<CrawlResult> {
   const { jobId, sourceId, agentId, tenantId, url } = data;
@@ -61,9 +58,24 @@ export async function runCrawl(data: CrawlJobData): Promise<CrawlResult> {
   await setSourceStatus(sourceId, "crawling", scope);
 
   try {
-    const pages = await discoverPages(url);
+    const startPath = new URL(url).pathname || "/";
+    const robots = await fetchRobotsRules(new URL(url).origin);
+    if (!isPathAllowedByRobots(startPath, robots)) {
+      throw new Error(
+        `robots_disallow: Starting URL is blocked by robots.txt (${startPath}). Remove the Disallow rule or pick another page.`
+      );
+    }
+
+    const maxPages =
+      typeof data.maxPages === "number" && data.maxPages > 0
+        ? Math.floor(data.maxPages)
+        : DEFAULT_MAX_PAGES;
+
+    const pages = await discoverPages(url, robots, maxPages);
     if (pages.length === 0) {
-      throw new Error(`No crawlable pages found starting from ${url}`);
+      throw new Error(
+        `no_pages: No crawlable pages found from ${url}. Check the URL, robots.txt, or that the site returns HTML.`
+      );
     }
 
     let pagesCrawled = 0;
@@ -96,7 +108,9 @@ export async function runCrawl(data: CrawlJobData): Promise<CrawlResult> {
     }
 
     if (documentsIngested === 0) {
-      throw new Error("Crawl found pages but none contained extractable text");
+      throw new Error(
+        "no_text: Crawl found pages but none had enough extractable text (JS-heavy site or empty main content)."
+      );
     }
 
     await markSourceCrawled(sourceId, scope);
@@ -106,8 +120,6 @@ export async function runCrawl(data: CrawlJobData): Promise<CrawlResult> {
     }
 
     if (embeddableDocumentIds.length === 0) {
-      // Nothing new to embed (e.g. re-crawl with unchanged content) — flip
-      // to `ready` immediately if every chunk already has an embedding.
       await finalizeSourceIfFullyEmbedded(sourceId, scope);
     }
 
@@ -121,35 +133,58 @@ export async function runCrawl(data: CrawlJobData): Promise<CrawlResult> {
   }
 }
 
-async function discoverPages(startUrl: string): Promise<DiscoveredPage[]> {
+async function discoverPages(
+  startUrl: string,
+  robots: Awaited<ReturnType<typeof fetchRobotsRules>>,
+  maxPages: number
+): Promise<DiscoveredPage[]> {
   const origin = new URL(startUrl).origin;
 
   const sitemapUrls = await tryFetchSitemapUrls(origin);
   if (sitemapUrls.length > 0) {
-    return sitemapUrls.slice(0, MAX_PAGES).map((pageUrl) => ({ url: pageUrl }));
+    return filterUrlsByRobots(sitemapUrls, robots)
+      .slice(0, maxPages)
+      .map((pageUrl) => ({ url: pageUrl }));
   }
 
-  return bfsDiscover(startUrl);
+  return bfsDiscover(startUrl, robots, maxPages);
 }
 
-async function bfsDiscover(startUrl: string): Promise<DiscoveredPage[]> {
+async function bfsDiscover(
+  startUrl: string,
+  robots: Awaited<ReturnType<typeof fetchRobotsRules>>,
+  maxPages: number
+): Promise<DiscoveredPage[]> {
   const visited = new Set<string>();
   const queue: { url: string; depth: number }[] = [{ url: normalizeUrl(startUrl), depth: 0 }];
   const results: DiscoveredPage[] = [];
 
-  while (queue.length > 0 && results.length < MAX_PAGES) {
+  while (queue.length > 0 && results.length < maxPages) {
     const next = queue.shift();
     if (!next) break;
     const { url, depth } = next;
     if (visited.has(url)) continue;
     visited.add(url);
 
+    try {
+      const path = new URL(url).pathname || "/";
+      if (!isPathAllowedByRobots(path, robots)) continue;
+    } catch {
+      continue;
+    }
+
     const page = await fetchPage(url);
     if (!page) continue;
     results.push({ url, html: page.html });
 
-    if (depth < MAX_DEPTH && results.length < MAX_PAGES) {
-      const links = extractSameHostLinks(page.html, url);
+    if (depth < MAX_DEPTH && results.length < maxPages) {
+      const links = extractSameHostLinks(page.html, url).filter((link) => {
+        try {
+          return isPathAllowedByRobots(new URL(link).pathname || "/", robots);
+        } catch {
+          return false;
+        }
+      });
       for (const link of links) {
         if (!visited.has(link)) {
           queue.push({ url: link, depth: depth + 1 });

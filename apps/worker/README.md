@@ -27,23 +27,19 @@ pnpm dev:worker            # tsx watch src/index.ts
 Reads `DATABASE_URL`, `REDIS_URL`, `OPENAI_API_KEY` from the environment (via `dotenv/config`,
 falling back to the same local-docker defaults as `apps/web/lib/db.ts` if unset).
 
-## Crawl worker (v1 / MVP) — known limitations
+## Crawl worker (v1) — limits
 
-- **robots.txt is not consulted.** v1 crawls same-host pages unconditionally. This is acceptable
-  for tenants crawling their own site during onboarding, but must be fixed (fetch + respect
-  `Disallow`) before crawling arbitrary third-party domains at any real scale.
+- **robots.txt is consulted** for `User-agent: *` (`Disallow` / `Allow`, longest match).
+  Missing/unreachable robots.txt → crawl proceeds.
 - **Sitemap support is flat-only.** `GET {origin}/sitemap.xml` is tried first; only a plain
-  `<urlset><url><loc>...</loc></url></urlset>` is understood. Sitemap *index* files (a sitemap of
-  sitemaps) are not expanded — the crawler falls back to the BFS crawl instead.
-- **BFS fallback** visits same-host links breadth-first, capped at depth ≤ 2 and **25 pages total**
-  (`MAX_DEPTH`/`MAX_PAGES` in `src/jobs/crawl.ts`). Non-HTML links (assets, docs, mailto/tel, other
-  hosts) are filtered by `src/lib/crawl-links.ts`.
+  `<urlset><url><loc>...</loc></url></urlset>` is understood. Sitemap *index* files are not expanded.
+- **BFS fallback** visits same-host links breadth-first, capped at depth ≤ 2 and **40 pages total**
+  (`MAX_DEPTH`/`MAX_PAGES` in `src/jobs/crawl.ts`).
 - **Extraction** uses `cheerio`: strips `script/style/nav/header/footer/iframe/form`, then prefers
   `<main>`/`<article>` content over the full `<body>`.
-- **Idempotency**: `documents` are upserted on `(source_id, content_hash)` — re-crawling a page
-  whose extracted text hasn't changed is a no-op (no duplicate chunks/embeddings). A content change
-  produces a *new* document row (new hash) rather than mutating the old one, so re-crawls
-  accumulate document versions per source; pruning stale versions is left for a later task.
+- **Idempotency**: `documents` are upserted on `(source_id, content_hash)`. Dashboard **Re-index**
+  re-enqueues the crawl for URL sources.
+- **Pruning** stale document versions after content changes is still deferred.
 
 ## File uploads (PDF/DOCX/TXT) — storage choice
 

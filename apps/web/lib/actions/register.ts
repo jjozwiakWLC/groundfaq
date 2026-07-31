@@ -8,6 +8,7 @@ import { z } from "zod";
 import { agents, memberships, tenants, users } from "@groundfaq/db";
 import { db } from "@/lib/db";
 import { signIn } from "@/lib/auth";
+import { notifyAfterRegister } from "@/lib/email/lifecycle";
 import { locales } from "@/i18n/routing";
 
 const registerSchema = z.object({
@@ -67,11 +68,15 @@ export async function registerAction(
     throw err;
   }
 
+  void notifyAfterRegister({ email, companyName, locale }).catch((err) => {
+    console.error("[register] lifecycle notify failed", err);
+  });
+
   try {
     await signIn("credentials", {
       email,
       password,
-      redirectTo: `/${locale}/dashboard`,
+      redirectTo: `/${locale}/onboarding`,
     });
   } catch (err) {
     if (err instanceof AuthError) {

@@ -11,6 +11,10 @@ build/
 coverage/
 .turbo/
 .vercel/
+test-results/
+**/test-results/
+playwright-report/
+**/playwright-report/
 docker/data/
 next-env.d.ts
 *.tsbuildinfo

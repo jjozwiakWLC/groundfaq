@@ -1,5 +1,5 @@
 /**
- * Seeds GroundFAQ Payload CMS with EN+PL marketing pages, blog posts, and site settings.
+ * Seeds GroundFAQ Payload CMS with EN marketing pages, blog posts, and site settings.
  *
  * Usage:
  *   pnpm seed:cms
@@ -16,40 +16,95 @@ import config from "../payload.config.ts";
 const DEFAULT_SEED_EMAIL = "admin@groundfaq.local";
 const DEFAULT_SEED_PASSWORD = "changeme-admin";
 
-type LocaleMap = { en: string; pl: string };
+type LocaleMap = { en: string };
 
 let editorConfig: SanitizedServerEditorConfig | undefined;
 
-function loc(en: string, pl: string): LocaleMap {
-  return { en, pl };
+/** EN-only seed helper — second arg kept optional so call sites can drop PL gradually. */
+function loc(en: string, _pl?: string): LocaleMap {
+  return { en };
 }
 
 function cta(label: LocaleMap, href: string) {
   return { label, href };
 }
 
-function richTextParagraphs(enParagraphs: string[], plParagraphs: string[]) {
-  const toMarkdown = (paragraphs: string[]) => paragraphs.join("\n\n");
+function richTextMarkdown(en: string, _pl?: string) {
   return {
     en: convertMarkdownToLexical({
       editorConfig: editorConfig!,
-      markdown: toMarkdown(enParagraphs),
-    }),
-    pl: convertMarkdownToLexical({
-      editorConfig: editorConfig!,
-      markdown: toMarkdown(plParagraphs),
+      markdown: en.trim(),
     }),
   };
 }
 
+/** Shared Free / Starter / Growth cards — keep in sync with `lib/plans.ts`. */
+function pricingPlans() {
+  return [
+    {
+      name: loc("Free", "Darmowy"),
+      price: "0",
+      period: "/month",
+      description: loc(
+        "Prove GroundFAQ on one site before you pay",
+        "Sprawdź GroundFAQ na jednej stronie, zanim zapłacisz"
+      ),
+      features: [
+        { feature: loc("50 messages / month", "50 wiadomości / mies.") },
+        { feature: loc("1 URL source · 25 pages / crawl", "1 źródło URL · 25 stron / crawl") },
+        { feature: loc("1 file source (PDF/DOCX/TXT)", "1 źródło plikowe (PDF/DOCX/TXT)") },
+        { feature: loc("Cited answers + lead capture", "Cytaty + przechwytywanie leadów") },
+      ],
+      cta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
+      highlighted: false,
+    },
+    {
+      name: loc("Starter", "Starter"),
+      price: "49",
+      period: "/month",
+      description: loc(
+        "For teams running FAQ chat on real traffic",
+        "Dla zespołów z FAQ-chatem na prawdziwym ruchu"
+      ),
+      features: [
+        { feature: loc("5,000 messages / month", "5 000 wiadomości / mies.") },
+        { feature: loc("5 URL + 5 file sources", "5 źródeł URL + 5 plików") },
+        { feature: loc("100 pages / crawl", "100 stron / crawl") },
+        { feature: loc("Lead capture + knowledge gaps", "Leady + luki w wiedzy") },
+        { feature: loc("Email support", "Wsparcie e-mail") },
+      ],
+      cta: cta(loc("Get started", "Wybierz plan"), "/register"),
+      highlighted: true,
+    },
+    {
+      name: loc("Growth", "Growth"),
+      price: "149",
+      period: "/month",
+      description: loc(
+        "Higher volume, more sources, priority support",
+        "Większy wolumen, więcej źródeł, priorytetowe wsparcie"
+      ),
+      features: [
+        { feature: loc("Unlimited messages", "Nielimitowane wiadomości") },
+        { feature: loc("50 URL + 50 file sources", "50 źródeł URL + 50 plików") },
+        { feature: loc("500 pages / crawl", "500 stron / crawl") },
+        { feature: loc("Weekly gaps digest", "Tygodniowy digest luk") },
+        { feature: loc("Priority support", "Priorytetowe wsparcie") },
+      ],
+      cta: cta(loc("Start Growth", "Wybierz Growth"), "/register"),
+      highlighted: false,
+    },
+  ];
+}
+
 const PROMISE = loc(
-  "Answers only from your sources — with proof.",
-  "Odpowiedzi tylko z Twoich źródeł — z dowodem."
+  "Turn unanswered questions into leads — without invented AI answers.",
+  "Zamień pytania bez odpowiedzi w leady — bez zmyślonych odpowiedzi AI."
 );
 
 const SUPPORT = loc(
-  "Connect your site and docs. GroundFAQ answers with citations, refuses to invent when unsure, and turns unknowns into leads.",
-  "Podłącz stronę i dokumenty. GroundFAQ odpowiada z cytatami, nie wymyśla, gdy nie wie, i zamienia luki w leady."
+  "GroundFAQ answers only from your sources, shows proof and status. When it does not know — it captures contact instead of guessing.",
+  "GroundFAQ odpowiada tylko z Twoich źródeł, pokazuje dowód i status. Gdy nie wie — zbiera kontakt zamiast zgadywać."
 );
 
 function siteSettingsData() {
@@ -123,8 +178,8 @@ function siteSettingsData() {
     ],
     defaultSeo: {
       metaTitle: loc(
-        "GroundFAQ — Grounded answers with proof",
-        "GroundFAQ — Odpowiedzi z dowodem"
+        "GroundFAQ — FAQ chat that cites your sources",
+        "GroundFAQ — Chat FAQ z cytatami ze źródeł"
       ),
       metaDescription: SUPPORT,
     },
@@ -135,7 +190,10 @@ function homePage() {
   return {
     title: loc("GroundFAQ", "GroundFAQ"),
     seo: {
-      metaTitle: PROMISE,
+      metaTitle: loc(
+        "GroundFAQ — FAQ chat that cites your sources (not invents)",
+        "GroundFAQ — Chat FAQ z cytatami ze źródeł (bez zmyślania)"
+      ),
       metaDescription: SUPPORT,
     },
     sections: [
@@ -143,132 +201,145 @@ function homePage() {
         blockType: "hero" as const,
         headline: PROMISE,
         subcopy: SUPPORT,
-        primaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
-        secondaryCta: cta(loc("Try live demo", "Wypróbuj demo"), "/demo"),
+        primaryCta: cta(
+          loc("Start free — 50 messages", "Zacznij za darmo — 50 wiadomości"),
+          "/register"
+        ),
+        secondaryCta: cta(loc("Try live demo", "Wypróbuj live"), "#live-demo"),
         showLiveChat: true,
       },
       {
-        blockType: "trustStrip" as const,
+        blockType: "proofPanel" as const,
         heading: loc(
-          "Built for service teams that cannot afford wrong answers",
-          "Dla zespołów usługowych, które nie mogą pozwolić sobie na błędne odpowiedzi"
+          "Citations in every reply. Zero fluff.",
+          "Cytaty w każdej odpowiedzi. Zero ściemy."
+        ),
+        subcopy: loc(
+          "See the product UI: confirmed answers link back to your pages. Partial and unknown stay honest — and unknown can become a lead.",
+          "Zobacz UI produktu: potwierdzone odpowiedzi linkują do Twoich stron. Częściowe i nieznane zostają uczciwe — a nieznane może stać się leadem."
         ),
         items: [
-          { label: loc("Cited answers", "Odpowiedzi z cytatami") },
-          { label: loc("Strict grounding", "Ścisłe oparcie w źródłach") },
-          { label: loc("Lead capture", "Przechwytywanie leadów") },
+          {
+            status: "confirmed",
+            label: loc("Confirmed", "Potwierdzone"),
+            title: loc("Cited from your sources", "Z cytatem ze źródeł"),
+            body: loc(
+              "Strong matches answer with links back to the exact page or paragraph.",
+              "Silne dopasowanie = odpowiedź z linkiem do konkretnej strony lub akapitu."
+            ),
+          },
+          {
+            status: "partial",
+            label: loc("Partial", "Częściowe"),
+            title: loc("Honest confidence", "Uczciwa pewność"),
+            body: loc(
+              "Incomplete coverage is labeled — no false certainty for pricing or policy.",
+              "Niepełne pokrycie jest oznaczone — bez fałszywej pewności przy cenach i politykach."
+            ),
+          },
+          {
+            status: "unknown",
+            label: loc("Unknown", "Nieznane"),
+            title: loc("Becomes a lead", "Staje się leadem"),
+            body: loc(
+              "Instead of inventing, GroundFAQ offers a contact form. Marketing gets the question.",
+              "Zamiast wymyślać, GroundFAQ pokazuje formularz. Marketing dostaje pytanie."
+            ),
+          },
         ],
       },
       {
         blockType: "featureGrid" as const,
-        heading: loc("Why teams choose GroundFAQ", "Dlaczego zespoły wybierają GroundFAQ"),
+        heading: loc("Built for marketing that owns the site chat", "Dla marketingu, który odpowiada za chat na stronie"),
         items: [
           {
-            title: loc("Proof in every reply", "Dowód w każdej odpowiedzi"),
+            title: loc("Fewer repeat tickets", "Mniej powtarzalnych ticketów"),
             body: loc(
-              "Every answer links back to the exact paragraph in your docs or site — visitors see where information comes from.",
-              "Każda odpowiedź linkuje do konkretnego akapitu w dokumentacji lub na stronie — odwiedzający widzą źródło informacji."
+              "Deflect FAQ traffic with answers grounded in what you already published.",
+              "Odciąż FAQ ruchem odpowiedzi opartych na tym, co już publikujesz."
             ),
             iconKey: "citations",
           },
           {
-            title: loc("Refuses to invent", "Nie wymyśla faktów"),
+            title: loc("Leads from knowledge gaps", "Leady z luk w wiedzy"),
             body: loc(
-              "When your sources do not cover a question, GroundFAQ says so — and offers a path to contact your team instead of guessing.",
-              "Gdy źródła nie obejmują pytania, GroundFAQ mówi to wprost — i proponuje kontakt z zespołem zamiast zgadywania."
-            ),
-            iconKey: "strict",
-          },
-          {
-            title: loc("Unknowns become leads", "Luki stają się leadami"),
-            body: loc(
-              "Capture contact details when the bot cannot answer confidently — turn gaps in your knowledge base into sales opportunities.",
-              "Zbieraj dane kontaktowe, gdy bot nie odpowie pewnie — zamieniaj luki w bazie wiedzy w szanse sprzedażowe."
+              "Every unknown is a capture opportunity — not a dead-end chat bubble.",
+              "Każde „nieznane” to szansa na kontakt — nie martwa bańka czatu."
             ),
             iconKey: "leads",
+          },
+          {
+            title: loc("Trust you can show", "Zaufanie, które widać"),
+            body: loc(
+              "Citations and statuses make AI feel accountable to your brand — and to Ads visitors.",
+              "Cytaty i statusy sprawiają, że AI wygląda na odpowiedzialne wobec marki — i ruchu z Ads."
+            ),
+            iconKey: "strict",
           },
         ],
       },
       {
         blockType: "steps" as const,
-        heading: loc("How it works", "Jak to działa"),
+        heading: loc("Live in three steps", "Działa w trzech krokach"),
         items: [
           {
-            title: loc("Add your sources", "Dodaj źródła"),
+            title: loc("Add your URL or PDFs", "Dodaj URL lub PDF-y"),
             body: loc(
-              "Point GroundFAQ at your website, help center, or PDFs. We index what you already publish.",
-              "Wskaż GroundFAQ swoją stronę, centrum pomocy lub PDF-y. Indeksujemy to, co już publikujesz."
+              "Index the site and docs you already trust.",
+              "Zindeksuj stronę i dokumenty, którym już ufasz."
             ),
           },
           {
-            title: loc("Visitors ask questions", "Odwiedzający zadają pytania"),
+            title: loc("Paste one script tag", "Wklej jeden skrypt"),
             body: loc(
-              "Embed the widget on your site. Prospects get instant answers grounded in your content.",
-              "Osadź widget na stronie. Potencjalni klienci dostają natychmiastowe odpowiedzi oparte na Twoich treściach."
+              "Embed the widget. Brand it in settings. Go live.",
+              "Osadź widget. Dopasuj branding w ustawieniach. Odpal."
             ),
           },
           {
-            title: loc("Cited answer or lead", "Odpowiedź z cytatem lub lead"),
+            title: loc("Answer or capture", "Odpowiedz albo zbierz lead"),
             body: loc(
-              "GroundFAQ responds with citations, flags uncertainty, or routes the visitor to your team.",
-              "GroundFAQ odpowiada z cytatami, sygnalizuje niepewność lub kieruje odwiedzającego do Twojego zespołu."
+              "Visitors get cited answers — or leave contact when you do not cover the topic yet.",
+              "Odwiedzający dostają odpowiedzi z cytatami — albo kontakt, gdy temat nie jest jeszcze pokryty."
             ),
           },
         ],
+      },
+      {
+        blockType: "freemiumCallout" as const,
+        heading: loc(
+          "Free: 50 messages / month. Embed, test, then upgrade.",
+          "Darmowy: 50 wiadomości / miesiąc. Wrzuć, przetestuj, potem upgrade."
+        ),
+        body: loc(
+          "No credit card to start. Hit the limit when traffic grows — that is the signal to move to Starter or Growth.",
+          "Bez karty na start. Limit poczujesz, gdy urośnie ruch — to sygnał na Starter lub Growth."
+        ),
+        primaryCta: cta(
+          loc("Create free account", "Załóż darmowe konto"),
+          "/register"
+        ),
       },
       {
         blockType: "pricing" as const,
-        heading: loc("Simple, transparent pricing", "Prosty, przejrzysty cennik"),
-        plans: [
-          {
-            name: loc("Free", "Darmowy"),
-            price: "0",
-            period: "/month",
-            description: loc("Try GroundFAQ on one agent", "Wypróbuj GroundFAQ na jednym agencie"),
-            features: [
-              { feature: loc("500 answers / month", "500 odpowiedzi / mies.") },
-              { feature: loc("1 source", "1 źródło") },
-            ],
-            cta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
-            highlighted: false,
-          },
-          {
-            name: loc("Starter", "Starter"),
-            price: "49",
-            period: "/month",
-            description: loc("For growing service teams", "Dla rosnących zespołów usługowych"),
-            features: [
-              { feature: loc("5,000 answers / month", "5 000 odpowiedzi / mies.") },
-              { feature: loc("10 sources", "10 źródeł") },
-              { feature: loc("Lead capture", "Przechwytywanie leadów") },
-            ],
-            cta: cta(loc("Get started", "Wybierz plan"), "/register"),
-            highlighted: true,
-          },
-          {
-            name: loc("Growth", "Growth"),
-            price: "149",
-            period: "/month",
-            description: loc("Multiple brands and priority support", "Wiele marek i priorytetowe wsparcie"),
-            features: [
-              { feature: loc("Unlimited answers", "Nielimitowane odpowiedzi") },
-              { feature: loc("Unlimited sources", "Nielimitowane źródła") },
-              { feature: loc("Priority support", "Priorytetowe wsparcie") },
-            ],
-            cta: cta(loc("Contact sales", "Kontakt ze sprzedażą"), "/contact"),
-            highlighted: false,
-          },
-        ],
+        heading: loc("Simple pricing", "Prosty cennik"),
+        plans: pricingPlans(),
       },
       {
         blockType: "ctaBand" as const,
-        heading: PROMISE,
-        subcopy: loc(
-          "Start free today — no credit card required.",
-          "Zacznij za darmo — bez karty kredytowej."
+        heading: loc(
+          "Try the live demo, then put GroundFAQ on your site.",
+          "Wypróbuj live demo, potem wrzuć GroundFAQ na swoją stronę."
         ),
-        primaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
-        secondaryCta: cta(loc("Try live demo", "Wypróbuj demo"), "/demo"),
+        subcopy: loc(
+          "Start free — 50 messages / month. No credit card.",
+          "Zacznij za darmo — 50 wiadomości / miesiąc. Bez karty."
+        ),
+        primaryCta: cta(
+          loc("Start free — 50 messages", "Zacznij za darmo — 50 wiadomości"),
+          "/register"
+        ),
+        secondaryCta: cta(loc("Try live demo", "Wypróbuj live"), "#live-demo"),
       },
     ],
   };
@@ -278,76 +349,91 @@ function featuresPage() {
   return {
     title: loc("Features", "Funkcje"),
     seo: {
-      metaTitle: loc("Features — GroundFAQ", "Funkcje — GroundFAQ"),
-      metaDescription: SUPPORT,
+      metaTitle: loc(
+        "Features — Citations, leads & knowledge gaps | GroundFAQ",
+        "Funkcje — Cytaty, leady i luki w wiedzy | GroundFAQ"
+      ),
+      metaDescription: loc(
+        "GroundFAQ features: source-grounded answers, inline citations, lead capture on unknown, knowledge gaps, and a one-script widget.",
+        "Funkcje GroundFAQ: odpowiedzi ze źródeł, cytaty, lead przy nieznanym, luki w wiedzy i widget jednym skryptem."
+      ),
     },
     sections: [
       {
         blockType: "hero" as const,
-        headline: loc("Everything you need to answer with proof", "Wszystko, by odpowiadać z dowodem"),
-        subcopy: SUPPORT,
+        headline: loc(
+          "FAQ chat built for trust — not for guessing",
+          "Chat FAQ zbudowany pod zaufanie — nie pod zgadywanie"
+        ),
+        subcopy: loc(
+          "Every capability exists to keep answers honest: cite your pages, label uncertainty, and turn gaps into leads or content briefs.",
+          "Każda funkcja trzyma odpowiedzi w ryzach: cytuj strony, oznaczaj niepewność i zamieniaj luki w leady albo briefy contentowe."
+        ),
         primaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
         secondaryCta: cta(loc("See demo", "Zobacz demo"), "/demo"),
         showLiveChat: false,
       },
       {
         blockType: "featureGrid" as const,
-        heading: loc("Core capabilities", "Kluczowe możliwości"),
+        heading: loc("What you get", "Co dostajesz"),
         items: [
           {
             title: loc("Source-grounded answers", "Odpowiedzi oparte na źródłach"),
             body: loc(
-              "Responses are generated only from indexed pages and documents you control — not the open web.",
-              "Odpowiedzi powstają tylko z zindeksowanych stron i dokumentów, które kontrolujesz — nie z otwartej sieci."
+              "Replies use only pages and files you indexed — not the open web, not inventing prices or policies.",
+              "Odpowiedzi tylko z zindeksowanych stron i plików — nie z otwartej sieci, bez wymyślania cen i polityk."
             ),
             iconKey: "sources",
           },
           {
             title: loc("Inline citations", "Cytaty w treści"),
             body: loc(
-              "Visitors see the exact source URL and snippet for every factual claim.",
-              "Odwiedzający widzą dokładny URL źródła i fragment dla każdego stwierdzenia."
+              "Visitors click through to the exact URL behind a claim. Ads traffic sees proof, not a black-box answer.",
+              "Odwiedzający klikają w URL stojący za twierdzeniem. Ruch z Ads widzi dowód, nie czarną skrzynkę."
             ),
             iconKey: "citations",
           },
           {
-            title: loc("Strict mode controls", "Kontrola trybu ścisłości"),
+            title: loc("Confirmed · Partial · Unknown", "Potwierdzone · Częściowe · Nieznane"),
             body: loc(
-              "Tune how conservative the bot is — from balanced FAQ help to maximum refusal when unsure.",
-              "Dostosuj, jak ostro bot odmawia odpowiedzi — od zrównoważonej pomocy po maksymalną ostrożność."
+              "Status labels keep confidence honest. Partial and unknown never look like full certainty.",
+              "Statusy trzymają pewność w ryzach. Częściowe i nieznane nigdy nie udają pełnej pewności."
             ),
             iconKey: "strict",
           },
           {
-            title: loc("Embeddable widget", "Osadzalny widget"),
+            title: loc("Lead capture on unknown", "Lead przy nieznanym"),
             body: loc(
-              "Drop a lightweight chat widget on any page with a single script tag.",
-              "Dodaj lekki widget czatu na dowolnej stronie jednym tagiem skryptu."
-            ),
-            iconKey: "widget",
-          },
-          {
-            title: loc("Lead capture forms", "Formularze leadów"),
-            body: loc(
-              "When GroundFAQ cannot answer, collect email and question for your team to follow up.",
-              "Gdy GroundFAQ nie może odpowiedzieć, zbierz e-mail i pytanie, by zespół mógł się odezwać."
+              "When coverage is missing, GroundFAQ offers contact — name, email, and the original question for follow-up.",
+              "Gdy brakuje pokrycia, GroundFAQ zbiera kontakt — imię, e-mail i oryginalne pytanie do follow-upu."
             ),
             iconKey: "leads",
           },
           {
-            title: loc("Multi-language ready", "Gotowość na wiele języków"),
+            title: loc("Knowledge gaps dashboard", "Dashboard luk w wiedzy"),
             body: loc(
-              "Serve visitors in English, Polish, and more as you expand your source content.",
-              "Obsługuj odwiedzających po angielsku, polsku i w innych językach wraz z rozwojem treści."
+              "Cluster unanswered questions by intent, see how often they were asked, then publish and re-index.",
+              "Grupuj pytania bez odpowiedzi, zobacz częstotliwość, potem publikuj i indeksuj ponownie."
             ),
-            iconKey: "i18n",
+            iconKey: "sources",
+          },
+          {
+            title: loc("One-script widget", "Widget jednym skryptem"),
+            body: loc(
+              "Embed on any site, match brand colors, go live after indexing — no custom chat stack to maintain.",
+              "Osadź na dowolnej stronie, dopasuj kolory, odpal po indeksacji — bez własnego stacku czatu."
+            ),
+            iconKey: "widget",
           },
         ],
       },
       {
         blockType: "ctaBand" as const,
         heading: loc("Ready to answer with proof?", "Gotowy odpowiadać z dowodem?"),
-        subcopy: loc("Set up your first agent in minutes.", "Skonfiguruj pierwszego agenta w kilka minut."),
+        subcopy: loc(
+          "Free includes 50 messages / month. Index a URL, paste the script, test on your site.",
+          "Darmowy plan: 50 wiadomości / miesiąc. Zindeksuj URL, wklej skrypt, przetestuj na swojej stronie."
+        ),
         primaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
         secondaryCta: cta(loc("Try live demo", "Wypróbuj demo"), "/demo"),
       },
@@ -359,51 +445,63 @@ function howItWorksPage() {
   return {
     title: loc("How it works", "Jak to działa"),
     seo: {
-      metaTitle: loc("How it works — GroundFAQ", "Jak to działa — GroundFAQ"),
-      metaDescription: SUPPORT,
+      metaTitle: loc(
+        "How GroundFAQ works — Index, embed, answer with proof",
+        "Jak działa GroundFAQ — Indeksuj, osadź, odpowiadaj z dowodem"
+      ),
+      metaDescription: loc(
+        "Connect your site or PDFs, paste one script tag, and let visitors get cited FAQ answers — or leave a lead when coverage is missing.",
+        "Podłącz stronę lub PDF-y, wklej jeden skrypt i dawaj odpowiedzi FAQ z cytatem — albo lead, gdy brakuje pokrycia."
+      ),
     },
     sections: [
       {
         blockType: "hero" as const,
-        headline: loc("From sources to cited answers in three steps", "Ze źródeł do odpowiedzi z cytatem w trzech krokach"),
-        subcopy: SUPPORT,
+        headline: loc(
+          "From your published content to cited answers",
+          "Od opublikowanych treści do odpowiedzi z cytatem"
+        ),
+        subcopy: loc(
+          "No custom knowledge base to rewrite. GroundFAQ reads what you already publish, then answers — or captures the gap.",
+          "Bez przepisywania bazy wiedzy. GroundFAQ czyta to, co już publikujesz, potem odpowiada — albo zbiera lukę."
+        ),
         primaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
         secondaryCta: cta(loc("Try live demo", "Wypróbuj demo"), "/demo"),
         showLiveChat: false,
       },
       {
         blockType: "steps" as const,
-        heading: loc("The GroundFAQ workflow", "Przepływ pracy GroundFAQ"),
+        heading: loc("Three steps to live FAQ chat", "Trzy kroki do działającego FAQ-chatu"),
         items: [
           {
-            title: loc("1. Connect sources", "1. Podłącz źródła"),
+            title: loc("1. Index your sources", "1. Zindeksuj źródła"),
             body: loc(
-              "Add URLs to your marketing site, help docs, or upload PDFs. GroundFAQ crawls and indexes them on a schedule.",
-              "Dodaj URL-e strony marketingowej, dokumentacji lub wgraj PDF-y. GroundFAQ indeksuje je według harmonogramu."
+              "Add a site URL or upload PDFs. GroundFAQ crawls pages (plan caps apply) and builds a searchable index of your content.",
+              "Dodaj URL strony lub wgraj PDF-y. GroundFAQ crawluje strony (limity planu) i buduje przeszukiwalny indeks."
             ),
           },
           {
-            title: loc("2. Embed the widget", "2. Osadź widget"),
+            title: loc("2. Embed one script", "2. Osadź jeden skrypt"),
             body: loc(
-              "Copy one script tag into your site. Customize colors to match your brand.",
-              "Wklej jeden tag skryptu na stronę. Dostosuj kolory do swojej marki."
+              "Copy the widget snippet into your site. Match brand colors in settings. No iframe maze.",
+              "Wklej snippet widgetu na stronę. Dopasuj kolory w ustawieniach. Bez labiryntu iframe’ów."
             ),
           },
           {
-            title: loc("3. Answer with proof", "3. Odpowiadaj z dowodem"),
+            title: loc("3. Answer — or capture", "3. Odpowiedz — albo zbierz lead"),
             body: loc(
-              "Visitors ask natural-language questions. Every reply cites your content — or escalates to your team.",
-              "Odwiedzający zadają pytania naturalnym językiem. Każda odpowiedź cytuje Twoje treści — lub eskaluje do zespołu."
+              "Visitors ask in natural language. Confirmed replies cite your pages. Unknowns become leads and show up in Knowledge gaps.",
+              "Odwiedzający pytają naturalnie. Potwierdzone odpowiedzi cytują strony. Nieznane stają się leadami i trafiają do Luk w wiedzy."
             ),
           },
         ],
       },
       {
         blockType: "ctaBand" as const,
-        heading: loc("See it live on the demo page", "Zobacz na żywo na stronie demo"),
+        heading: loc("See the loop on the demo page", "Zobacz pętlę na stronie demo"),
         subcopy: loc(
-          "Chat with our demo agent backed by real indexed FAQ content.",
-          "Porozmawiaj z agentem demo opartym na prawdziwych zindeksowanych FAQ."
+          "Chat with a live agent backed by real indexed FAQ content — then start free on your own URL.",
+          "Porozmawiaj z żywym agentem na prawdziwym FAQ — potem zacznij za darmo na swoim URL."
         ),
         primaryCta: cta(loc("Try live demo", "Wypróbuj demo"), "/demo"),
         secondaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
@@ -416,78 +514,41 @@ function pricingPage() {
   return {
     title: loc("Pricing", "Cennik"),
     seo: {
-      metaTitle: loc("Pricing — GroundFAQ", "Cennik — GroundFAQ"),
+      metaTitle: loc(
+        "Pricing — Free, Starter $49, Growth $149 | GroundFAQ",
+        "Cennik — Free, Starter $49, Growth $149 | GroundFAQ"
+      ),
       metaDescription: loc(
-        "Simple plans for service businesses. Start free, upgrade when you need more sources and answers.",
-        "Proste plany dla firm usługowych. Zacznij za darmo, rozszerzaj, gdy potrzebujesz więcej źródeł i odpowiedzi."
+        "Start free with 50 messages / month. Starter $49 for 5,000 messages and more sources. Growth $149 for unlimited volume.",
+        "Zacznij za darmo: 50 wiadomości / mies. Starter $49: 5 000 wiadomości i więcej źródeł. Growth $149: bez limitu wolumenu."
       ),
     },
     sections: [
       {
         blockType: "hero" as const,
-        headline: loc("Pricing that scales with your FAQ volume", "Cennik rosnący z wolumenem FAQ"),
+        headline: loc(
+          "Honest limits. No per-seat tax.",
+          "Uczciwe limity. Bez podatku od miejsc."
+        ),
         subcopy: loc(
-          "All plans include cited answers and strict grounding. No hidden per-seat fees.",
-          "Wszystkie plany obejmują odpowiedzi z cytatami i ścisłe oparcie w źródłach. Bez ukrytych opłat za użytkownika."
+          "All plans include cited answers, statuses, and lead capture. Pay when traffic and sources outgrow Free.",
+          "Wszystkie plany: odpowiedzi z cytatami, statusy i lead capture. Płać, gdy ruch i źródła wyrosną z Free."
         ),
         primaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
-        secondaryCta: cta(loc("View plans", "Zobacz plany"), "/pricing"),
+        secondaryCta: cta(loc("Try live demo", "Wypróbuj demo"), "/demo"),
         showLiveChat: false,
       },
       {
         blockType: "pricing" as const,
         heading: loc("Choose your plan", "Wybierz plan"),
-        plans: [
-          {
-            name: loc("Free", "Darmowy"),
-            price: "0",
-            period: "/month",
-            description: loc("Evaluate GroundFAQ with real traffic", "Oceń GroundFAQ na prawdziwym ruchu"),
-            features: [
-              { feature: loc("500 answers / month", "500 odpowiedzi / mies.") },
-              { feature: loc("1 agent", "1 agent") },
-              { feature: loc("1 source", "1 źródło") },
-              { feature: loc("Community support", "Wsparcie społeczności") },
-            ],
-            cta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
-          },
-          {
-            name: loc("Starter", "Starter"),
-            price: "49",
-            period: "/month",
-            description: loc("For teams answering daily FAQ", "Dla zespołów odpowiadających codziennie na FAQ"),
-            features: [
-              { feature: loc("5,000 answers / month", "5 000 odpowiedzi / mies.") },
-              { feature: loc("3 agents", "3 agentów") },
-              { feature: loc("10 sources", "10 źródeł") },
-              { feature: loc("Lead capture", "Przechwytywanie leadów") },
-              { feature: loc("Email support", "Wsparcie e-mail") },
-            ],
-            cta: cta(loc("Get started", "Wybierz plan"), "/register"),
-            highlighted: true,
-          },
-          {
-            name: loc("Growth", "Growth"),
-            price: "149",
-            period: "/month",
-            description: loc("Multiple brands and high volume", "Wiele marek i duży wolumen"),
-            features: [
-              { feature: loc("Unlimited answers", "Nielimitowane odpowiedzi") },
-              { feature: loc("Unlimited agents", "Nielimitowani agenci") },
-              { feature: loc("Unlimited sources", "Nielimitowane źródła") },
-              { feature: loc("Priority support", "Priorytetowe wsparcie") },
-              { feature: loc("Custom strict modes", "Niestandardowe tryby ścisłości") },
-            ],
-            cta: cta(loc("Contact sales", "Kontakt ze sprzedażą"), "/contact"),
-          },
-        ],
+        plans: pricingPlans(),
       },
       {
         blockType: "ctaBand" as const,
-        heading: loc("Questions about pricing?", "Pytania o cennik?"),
+        heading: loc("Not sure which plan?", "Nie wiesz, który plan?"),
         subcopy: loc(
-          "We are happy to help you pick the right plan for your team.",
-          "Chętnie pomożemy wybrać plan dopasowany do Twojego zespołu."
+          "Start Free, measure message volume and crawl needs, then upgrade in the dashboard — or ask us.",
+          "Zacznij od Free, zmierz wolumen i potrzeby crawla, potem upgrade w dashboardzie — albo napisz do nas."
         ),
         primaryCta: cta(loc("Contact us", "Napisz do nas"), "/contact"),
         secondaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
@@ -500,19 +561,25 @@ function demoPage() {
   return {
     title: loc("Live demo", "Demo na żywo"),
     seo: {
-      metaTitle: loc("Live demo — GroundFAQ", "Demo na żywo — GroundFAQ"),
+      metaTitle: loc(
+        "Live demo — Chat with a grounded FAQ agent | GroundFAQ",
+        "Demo na żywo — Porozmawiaj z agentem FAQ z cytatami | GroundFAQ"
+      ),
       metaDescription: loc(
-        "Try GroundFAQ with a real widget backed by sample FAQ content.",
-        "Wypróbuj GroundFAQ z prawdziwym widgetem opartym na przykładowych FAQ."
+        "Open the live GroundFAQ widget. Ask FAQ questions, inspect citations, and see how unknown topics become leads.",
+        "Otwórz żywy widget GroundFAQ. Zadaj pytania FAQ, sprawdź cytaty i zobacz, jak nieznane tematy stają się leadami."
       ),
     },
     sections: [
       {
         blockType: "hero" as const,
-        headline: loc("Ask our demo agent anything", "Zadaj pytanie naszemu agentowi demo"),
+        headline: loc(
+          "Talk to a real GroundFAQ agent",
+          "Porozmawiaj z prawdziwym agentem GroundFAQ"
+        ),
         subcopy: loc(
-          "This widget uses real GroundFAQ infrastructure — grounded answers from indexed demo content.",
-          "Ten widget korzysta z prawdziwej infrastruktury GroundFAQ — odpowiedzi oparte na zindeksowanych treściach demo."
+          "Same stack you get after signup: indexed sources, cited replies, status labels, and lead capture when coverage ends.",
+          "Ten sam stack co po rejestracji: zindeksowane źródła, odpowiedzi z cytatem, statusy i lead, gdy kończy się pokrycie."
         ),
         primaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
         secondaryCta: cta(loc("See features", "Zobacz funkcje"), "/features"),
@@ -520,20 +587,27 @@ function demoPage() {
       },
       {
         blockType: "steps" as const,
-        heading: loc("Try these demo questions", "Wypróbuj te pytania demo"),
+        heading: loc("Prompts worth trying", "Warto spróbować"),
         items: [
           {
-            title: loc("Return policy", "Polityka zwrotów"),
+            title: loc("Ask something covered", "Zapytaj o coś pokrytego"),
             body: loc(
-              "Ask: “What is your return policy?” and inspect the citation link.",
-              "Zapytaj: „Jaka jest polityka zwrotów?” i sprawdź link cytatu."
+              "Pick a policy or pricing question from the demo FAQ. Open the citation — it should land on a real page.",
+              "Wybierz pytanie o politykę lub cenę z demo FAQ. Otwórz cytat — powinien prowadzić do prawdziwej strony."
             ),
           },
           {
-            title: loc("Service pricing", "Cennik usług"),
+            title: loc("Watch the status", "Zwróć uwagę na status"),
             body: loc(
-              "Ask: “How much does a service call cost?” — answers stay grounded in demo FAQ.",
-              "Zapytaj: „Ile kosztuje wizyta serwisowa?” — odpowiedzi pochodzą z demo FAQ."
+              "Confirmed vs partial vs unknown is intentional. Uncertainty is labeled instead of dressed up as confidence.",
+              "Potwierdzone vs częściowe vs nieznane to celowy design. Niepewność jest oznaczona, nie udaje pewności."
+            ),
+          },
+          {
+            title: loc("Try an edge case", "Spróbuj przypadku brzegowego"),
+            body: loc(
+              "Ask something the demo docs do not cover. You should get a soft lead path — not a invented answer.",
+              "Zapytaj o coś, czego nie ma w demo. Powinna pojawić się miękka ścieżka leada — nie zmyślona odpowiedź."
             ),
           },
         ],
@@ -546,43 +620,55 @@ function aboutPage() {
   return {
     title: loc("About", "O nas"),
     seo: {
-      metaTitle: loc("About — GroundFAQ", "O nas — GroundFAQ"),
-      metaDescription: SUPPORT,
+      metaTitle: loc(
+        "About GroundFAQ — FAQ chat that refuses to invent",
+        "O GroundFAQ — Chat FAQ, który odmawia zmyślania"
+      ),
+      metaDescription: loc(
+        "GroundFAQ helps marketing and service teams answer site FAQ from published sources — with citations, statuses, and leads from gaps.",
+        "GroundFAQ pomaga marketingowi i firmom usługowym odpowiadać na FAQ ze źródeł — z cytatami, statusami i leadami z luk."
+      ),
     },
     sections: [
       {
         blockType: "hero" as const,
-        headline: loc("We build trust into every answer", "Budujemy zaufanie w każdej odpowiedzi"),
-        subcopy: SUPPORT,
+        headline: loc(
+          "Built for teams who cannot afford invented answers",
+          "Dla zespołów, które nie mogą sobie pozwolić na zmyślone odpowiedzi"
+        ),
+        subcopy: loc(
+          "We started GroundFAQ after watching generic AI chat invent warranties, prices, and availability — then dump the mess on sales.",
+          "Zaczęliśmy GroundFAQ, gdy generyczny chat AI wymyślał gwarancje, ceny i dostępność — a bałagan sprzątała sprzedaż."
+        ),
         primaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
         secondaryCta: cta(loc("Contact us", "Napisz do nas"), "/contact"),
         showLiveChat: false,
       },
       {
         blockType: "featureGrid" as const,
-        heading: loc("Our story", "Nasza historia"),
+        heading: loc("What we believe", "W co wierzymy"),
         items: [
           {
-            title: loc("Problem we saw", "Problem, który widzieliśmy"),
+            title: loc("Published content is the source of truth", "Opublikowana treść to źródło prawdy"),
             body: loc(
-              "Service businesses lose deals when chatbots invent prices, policies, or availability.",
-              "Firmy usługowe tracą klientów, gdy chatboty wymyślają ceny, polityki lub dostępność."
+              "If it is not on your site or in your docs, the bot should not invent it. Capture the gap instead.",
+              "Jeśli nie ma tego na stronie ani w docs — bot nie powinien tego wymyślać. Zbierz lukę."
             ),
             iconKey: "problem",
           },
           {
-            title: loc("What we built", "Co zbudowaliśmy"),
+            title: loc("Proof belongs in the UI", "Dowód należy do UI"),
             body: loc(
-              "GroundFAQ treats your published content as the single source of truth — and shows visitors the proof.",
-              "GroundFAQ traktuje opublikowane treści jako jedyne źródło prawdy — i pokazuje odwiedzającym dowód."
+              "Citations and statuses make AI accountable to the brand — especially for paid traffic.",
+              "Cytaty i statusy czynią AI odpowiedzialnym wobec marki — szczególnie przy ruchu płatnym."
             ),
             iconKey: "product",
           },
           {
-            title: loc("Who we serve", "Komu służymy"),
+            title: loc("Gaps are a content system", "Luki to system contentu"),
             body: loc(
-              "B2B service companies across Europe who need FAQ automation without sacrificing accuracy.",
-              "Firmom usługowym B2B w Europie, które potrzebują automatyzacji FAQ bez utraty dokładności."
+              "Unknown questions are briefs for your next FAQ page — and often high-intent leads.",
+              "Nieznane pytania to briefy na kolejne FAQ — i często leady o wysokiej intencji."
             ),
             iconKey: "customers",
           },
@@ -596,43 +682,46 @@ function contactPage() {
   return {
     title: loc("Contact", "Kontakt"),
     seo: {
-      metaTitle: loc("Contact — GroundFAQ", "Kontakt — GroundFAQ"),
+      metaTitle: loc(
+        "Contact GroundFAQ — Sales & support",
+        "Kontakt GroundFAQ — Sprzedaż i wsparcie"
+      ),
       metaDescription: loc(
-        "Get in touch about GroundFAQ — sales, support, or partnerships.",
-        "Skontaktuj się w sprawie GroundFAQ — sprzedaż, wsparcie lub partnerstwa."
+        "Email hello@groundfaq.app for sales or support@groundfaq.app for product help. We typically reply within one business day.",
+        "Napisz na hello@groundfaq.app (sprzedaż) lub support@groundfaq.app (produkt). Zwykle odpowiadamy w jeden dzień roboczy."
       ),
     },
     sections: [
       {
         blockType: "hero" as const,
-        headline: loc("Talk to our team", "Porozmawiaj z naszym zespołem"),
+        headline: loc("Talk to the GroundFAQ team", "Porozmawiaj z zespołem GroundFAQ"),
         subcopy: loc(
-          "Questions about pricing, security, or a custom rollout? We typically reply within one business day.",
-          "Pytania o cennik, bezpieczeństwo lub wdrożenie? Zwykle odpowiadamy w jeden dzień roboczy."
+          "Pricing, security questionnaires, partnerships, or a stuck crawl — we typically reply within one business day.",
+          "Cennik, kwestionariusze bezpieczeństwa, partnerstwa albo stuck crawl — zwykle odpowiadamy w jeden dzień roboczy."
         ),
-        primaryCta: cta(loc("Email us", "Napisz e-mail"), "mailto:hello@groundfaq.app"),
+        primaryCta: cta(loc("Email sales", "Napisz do sprzedaży"), "mailto:hello@groundfaq.app"),
         secondaryCta: cta(loc("Try live demo", "Wypróbuj demo"), "/demo"),
         showLiveChat: false,
       },
       {
         blockType: "featureGrid" as const,
-        heading: loc("Reach us", "Skontaktuj się"),
+        heading: loc("Where to write", "Gdzie pisać"),
         items: [
           {
-            title: loc("Sales", "Sprzedaż"),
+            title: loc("Sales & partnerships", "Sprzedaż i partnerstwa"),
             body: loc("hello@groundfaq.app", "hello@groundfaq.app"),
             iconKey: "email",
           },
           {
-            title: loc("Support", "Wsparcie"),
+            title: loc("Product support", "Wsparcie produktowe"),
             body: loc("support@groundfaq.app", "support@groundfaq.app"),
             iconKey: "support",
           },
           {
-            title: loc("Location", "Lokalizacja"),
+            title: loc("Based in Poland · EU", "Polska · UE"),
             body: loc(
-              "Based in Poland, serving service businesses across Europe.",
-              "Działamy z Polski, obsługując firmy usługowe w całej Europie."
+              "We work with marketing and service teams across Europe.",
+              "Pracujemy z zespołami marketingu i usług w całej Europie."
             ),
             iconKey: "eu",
           },
@@ -646,57 +735,63 @@ function securityPage() {
   return {
     title: loc("Security", "Bezpieczeństwo"),
     seo: {
-      metaTitle: loc("Security — GroundFAQ", "Bezpieczeństwo — GroundFAQ"),
+      metaTitle: loc(
+        "Security — Tenant isolation, TLS, no training on your data | GroundFAQ",
+        "Bezpieczeństwo — Izolacja tenantów, TLS, bez treningu na Twoich danych | GroundFAQ"
+      ),
       metaDescription: loc(
-        "How GroundFAQ protects your data, sources, and visitor conversations.",
-        "Jak GroundFAQ chroni Twoje dane, źródła i rozmowy z odwiedzającymi."
+        "How GroundFAQ protects sources and conversations: tenant isolation, HTTPS/TLS, no training on your content, EU-friendly hosting.",
+        "Jak GroundFAQ chroni źródła i rozmowy: izolacja tenantów, HTTPS/TLS, bez treningu na treściach, hosting przyjazny UE."
       ),
     },
     sections: [
       {
         blockType: "hero" as const,
-        headline: loc("Security you can explain to customers", "Bezpieczeństwo, które możesz wyjaśnić klientom"),
-        subcopy: loc(
-          "Your sources stay yours. Conversations are encrypted in transit. We do not train on your content.",
-          "Twoje źródła pozostają Twoje. Rozmowy są szyfrowane w tranzycie. Nie trenujemy modeli na Twoich treściach."
+        headline: loc(
+          "Security you can put in a vendor questionnaire",
+          "Bezpieczeństwo, które wpiszesz w kwestionariusz dostawcy"
         ),
-        primaryCta: cta(loc("Contact security", "Kontakt ws. bezpieczeństwa"), "/contact"),
-        secondaryCta: cta(loc("Read documentation", "Czytaj dokumentację"), "/blog"),
+        subcopy: loc(
+          "Your sources stay yours. Traffic is encrypted in transit. We do not train foundation models on your indexed content.",
+          "Twoje źródła zostają Twoje. Ruch szyfrowany w tranzycie. Nie trenujemy modeli bazowych na zindeksowanych treściach."
+        ),
+        primaryCta: cta(loc("Request security overview", "Poproś o przegląd security"), "/contact"),
+        secondaryCta: cta(loc("Read the blog", "Czytaj blog"), "/blog"),
         showLiveChat: false,
       },
       {
         blockType: "featureGrid" as const,
-        heading: loc("Our commitments", "Nasze zobowiązania"),
+        heading: loc("Commitments at a glance", "Zobowiązania w skrócie"),
         items: [
           {
-            title: loc("Data isolation", "Izolacja danych"),
+            title: loc("Tenant isolation", "Izolacja tenantów"),
             body: loc(
-              "Each tenant's sources, chunks, and conversations are isolated at the database level.",
-              "Źródła, fragmenty i rozmowy każdego tenant'a są izolowane na poziomie bazy danych."
+              "Sources, chunks, conversations, and leads are scoped per tenant in the database.",
+              "Źródła, fragmenty, rozmowy i leady są izolowane per tenant w bazie."
             ),
             iconKey: "isolation",
           },
           {
             title: loc("Encryption in transit", "Szyfrowanie w tranzycie"),
             body: loc(
-              "All API and widget traffic uses HTTPS/TLS.",
-              "Cały ruch API i widgetu korzysta z HTTPS/TLS."
+              "Widget and API traffic use HTTPS/TLS end to end.",
+              "Ruch widgetu i API idzie HTTPS/TLS end-to-end."
             ),
             iconKey: "encryption",
           },
           {
-            title: loc("No training on your data", "Bez trenowania na Twoich danych"),
+            title: loc("No training on your data", "Bez treningu na Twoich danych"),
             body: loc(
-              "Your indexed content is used only to answer your visitors — not to improve third-party models.",
-              "Zindeksowane treści służą wyłącznie do odpowiadania odwiedzającym — nie do ulepszania modeli stron trzecich."
+              "Indexed content answers your visitors only — it is not used to improve third-party models.",
+              "Zindeksowane treści służą tylko do odpowiedzi Twoim odwiedzającym — nie do ulepszania modeli zewnętrznych."
             ),
             iconKey: "privacy",
           },
           {
-            title: loc("EU-friendly hosting", "Hosting przyjazny UE"),
+            title: loc("EU-friendly posture", "Postawa przyjazna UE"),
             body: loc(
-              "Infrastructure options suitable for European data residency requirements.",
-              "Infrastruktura odpowiednia dla wymogów rezydencji danych w Europie."
+              "Built with European service businesses in mind — ask us about hosting and DPA needs.",
+              "Budowane z myślą o firmach usługowych w Europie — pytaj o hosting i DPA."
             ),
             iconKey: "eu",
           },
@@ -704,13 +799,13 @@ function securityPage() {
       },
       {
         blockType: "ctaBand" as const,
-        heading: loc("Need a security questionnaire?", "Potrzebujesz kwestionariusza bezpieczeństwa?"),
+        heading: loc("Need a security questionnaire filled?", "Potrzebujesz wypełnionego kwestionariusza?"),
         subcopy: loc(
-          "Request our security overview and data processing details.",
-          "Poproś o przegląd bezpieczeństwa i informacje o przetwarzaniu danych."
+          "Email us — we will share our security overview and data-processing details.",
+          "Napisz — prześlemy przegląd bezpieczeństwa i szczegóły przetwarzania danych."
         ),
         primaryCta: cta(loc("Contact us", "Napisz do nas"), "/contact"),
-        secondaryCta: cta(loc("Read about security", "Przeczytaj o bezpieczeństwie"), "/security"),
+        secondaryCta: cta(loc("Start free", "Zacznij za darmo"), "/register"),
       },
     ],
   };
@@ -732,47 +827,270 @@ function postDefinitions() {
     {
       slug: "why-citations-matter",
       title: loc(
-        "Why citations matter for service business chatbots",
+        "Why citations matter for service-business chatbots",
         "Dlaczego cytaty mają znaczenie w chatbotach usługowych"
       ),
       excerpt: loc(
-        "Generic AI chatbots invent policies and prices. Grounded answers with proof protect trust and conversions.",
-        "Generyczne chatboty AI wymyślają polityki i ceny. Odpowiedzi z dowodem chronią zaufanie i konwersje."
+        "A wrong warranty or price answer costs more than silence. Citations make every FAQ reply clickable proof.",
+        "Zła odpowiedź o gwarancji lub cenie kosztuje więcej niż cisza. Cytaty robią z FAQ klikalny dowód."
       ),
-      content: richTextParagraphs(
-        [
-          "When a prospect asks about your warranty or pricing, a wrong answer costs more than no answer at all.",
-          "Citations turn every reply into verifiable proof — the visitor can click through to your own published terms.",
-          "GroundFAQ was designed for teams where accuracy is a competitive advantage, not a nice-to-have.",
-        ],
-        [
-          "Gdy potencjalny klient pyta o gwarancję lub cennik, błędna odpowiedź kosztuje więcej niż brak odpowiedzi.",
-          "Cytaty zamieniają każdą odpowiedź w weryfikowalny dowód — odwiedzający może kliknąć do opublikowanych warunków.",
-          "GroundFAQ powstało dla zespołów, gdzie dokładność to przewaga konkurencyjna, nie dodatek.",
-        ]
+      content: richTextMarkdown(
+        `## The expensive kind of wrong
+
+When a prospect asks about warranty, pricing, or availability, a confident wrong answer is worse than no answer. Sales spends the next call undoing what the bot invented — and trust is already gone.
+
+Generic chatbots optimise for sounding helpful. Service businesses need something else: answers that survive a sceptical buyer who just clicked an ad.
+
+## What a citation actually does
+
+A citation is not decoration. It is a contract:
+
+- The claim came from a page you published.
+- The visitor can open that page in one click.
+- Marketing owns the source of truth — not a model’s memory.
+
+If the bot cannot point at a source, it should not pretend the answer is confirmed.
+
+## Statuses keep confidence honest
+
+GroundFAQ labels replies as confirmed, partial, or unknown. Partial coverage stays partial. Unknown becomes a lead path instead of a fabricated policy.
+
+That honesty is especially valuable for paid traffic, where every session is expensive and every invented answer is a refund conversation waiting to happen.
+
+## What to do next
+
+Index the pages you already trust (FAQ, pricing, terms). Embed the widget. Ask the questions your sales team hears every week — and click the citations yourself.
+
+[Try the live demo](/demo) or [start free](/register) with 50 messages / month.`,
+        `## Drogi rodzaj błędu
+
+Gdy prospect pyta o gwarancję, cenę lub dostępność, pewna siebie zła odpowiedź jest gorsza niż brak odpowiedzi. Sprzedaż potem prostuje to, co bot wymyślił — a zaufanie już uciekło.
+
+Generyczne chatboty optymalizują pod „brzmieć pomocnie”. Firmy usługowe potrzebują czegoś innego: odpowiedzi, które przeżyją sceptycznego kupującego po kliknięciu w reklamę.
+
+## Co naprawdę robi cytat
+
+Cytat to nie ozdoba. To kontrakt:
+
+- Twierdzenie pochodzi ze strony, którą opublikowałeś.
+- Odwiedzający otwiera ją jednym kliknięciem.
+- Marketing jest właścicielem źródła prawdy — nie pamięć modelu.
+
+Jeśli bot nie potrafi wskazać źródła, nie powinien udawać potwierdzonej odpowiedzi.
+
+## Statusy trzymają pewność w ryzach
+
+GroundFAQ oznacza odpowiedzi jako potwierdzone, częściowe albo nieznane. Częściowe pokrycie zostaje częściowe. Nieznane staje się ścieżką leada zamiast zmyślonej polityki.
+
+Ta uczciwość jest szczególnie ważna przy ruchu płatnym — każda sesja jest droga, a każda zmyślona odpowiedź to rozmowa o zwrocie czekająca na telefon.
+
+## Co dalej
+
+Zindeksuj strony, którym już ufasz (FAQ, cennik, regulamin). Osadź widget. Zadaj pytania, które sprzedaż słyszy co tydzień — i sam kliknij cytaty.
+
+[Wypróbuj live demo](/demo) albo [zacznij za darmo](/register) — 50 wiadomości / miesiąc.`
       ),
       publishedAt: "2026-07-15T10:00:00.000Z",
     },
     {
       slug: "turn-unknown-questions-into-leads",
-      title: loc("Turn unknown questions into leads", "Zamieniaj nieznane pytania w leady"),
-      excerpt: loc(
-        "The best FAQ bots do not guess — they capture contact details when your docs do not cover a topic.",
-        "Najlepsze boty FAQ nie zgadują — zbierają kontakt, gdy dokumentacja nie obejmuje tematu."
+      title: loc(
+        "Turn unknown questions into leads (not hallucinations)",
+        "Zamieniaj nieznane pytania w leady (nie w halucynacje)"
       ),
-      content: richTextParagraphs(
-        [
-          "Every business has gaps in documentation. New services, edge cases, and regional variations do not always make it into the help center.",
-          "Instead of hallucinating an answer, GroundFAQ offers a lead form: name, email, and the original question routed to your inbox.",
-          "Teams using lead capture report higher-quality follow-ups because sales already knows what the prospect asked.",
-        ],
-        [
-          "Każda firma ma luki w dokumentacji. Nowe usługi, przypadki brzegowe i warianty regionalne nie zawsze trafiają do centrum pomocy.",
-          "Zamiast zmyślać odpowiedź, GroundFAQ oferuje formularz leada: imię, e-mail i oryginalne pytanie trafiają do skrzynki.",
-          "Zespoły z przechwytywaniem leadów zgłaszają lepsze follow-upy, bo sprzedaż wie, o co pytał prospect.",
-        ]
+      excerpt: loc(
+        "Documentation always lags reality. The winning FAQ bot captures contact when coverage ends — and never invents the rest.",
+        "Dokumentacja zawsze zostaje w tyle za rzeczywistością. Wygrywający bot FAQ zbiera kontakt, gdy kończy się pokrycie — i nie zmyśla reszty."
+      ),
+      content: richTextMarkdown(
+        `## Your docs will always have holes
+
+New packages, regional exceptions, edge cases after a campaign — help centres never cover everything on day one. That is normal. Pretending otherwise is how chatbots invent answers.
+
+## The unknown path
+
+When GroundFAQ cannot answer confidently, it does not improvise. It offers a soft lead path: contact details plus the original question. Your team gets context, not a dead chat bubble.
+
+That lead is often high intent. The visitor already told you what blocked them.
+
+## Close the content loop
+
+Unknowns should not die in an inbox. In the dashboard they cluster as **knowledge gaps** — ranked by how often visitors asked.
+
+1. Publish the missing FAQ or policy page.
+2. Re-index the source.
+3. Mark the gap resolved.
+
+Next week’s visitor gets a cited answer. Sales gets fewer “the website said something else” tickets.
+
+## Start measuring gaps
+
+Embed the widget, run real traffic (or the demo), and open **Knowledge gaps**. Treat the list like an editorial backlog funded by demand.
+
+[Start free](/register) · [See how it works](/how-it-works)`,
+        `## Twoje docs zawsze będą miały dziury
+
+Nowe pakiety, wyjątki regionalne, edge case’y po kampanii — centrum pomocy nigdy nie pokryje wszystkiego pierwszego dnia. To normalne. Udawanie, że jest inaczej, to droga do zmyślonych odpowiedzi.
+
+## Ścieżka „nieznane”
+
+Gdy GroundFAQ nie potrafi odpowiedzieć pewnie, nie improwizuje. Pokazuje miękką ścieżkę leada: kontakt plus oryginalne pytanie. Zespół dostaje kontekst, nie martwą bańkę czatu.
+
+Ten lead często ma wysoką intencję. Odwiedzający właśnie powiedział, co go zablokowało.
+
+## Domknij pętlę contentu
+
+Nieznane nie powinny umierać w skrzynce. W dashboardzie klasteryzują się jako **luki w wiedzy** — sortowane po częstotliwości.
+
+1. Opublikuj brakujące FAQ lub stronę polityki.
+2. Zindeksuj źródło ponownie.
+3. Oznacz lukę jako rozwiązaną.
+
+Kolejny odwiedzający dostaje odpowiedź z cytatem. Sprzedaż dostaje mniej ticketów „na stronie było inaczej”.
+
+## Zacznij mierzyć luki
+
+Osadź widget, puść prawdziwy ruch (albo demo) i otwórz **Luki w wiedzy**. Traktuj listę jak backlog redakcyjny napędzany popytem.
+
+[Zacznij za darmo](/register) · [Zobacz jak to działa](/how-it-works)`
       ),
       publishedAt: "2026-07-22T14:30:00.000Z",
+    },
+    {
+      slug: "grounded-faq-vs-generic-chatbots",
+      title: loc(
+        "Grounded FAQ vs generic AI chatbots",
+        "Grounded FAQ vs generyczne chatboty AI"
+      ),
+      excerpt: loc(
+        "Open-web chat is great for brainstorming. Site FAQ for buyers needs a narrower job: answer only from your sources — or escalate.",
+        "Chat z otwartej sieci jest świetny do burzy mózgów. FAQ na stronie dla kupujących ma węższą robotę: tylko ze źródeł — albo eskalacja."
+      ),
+      content: richTextMarkdown(
+        `## Different jobs, different tools
+
+A general AI assistant is trained to be helpful across the internet. A site FAQ widget has one job: represent **your** policies, prices, and product truth to a visitor who may have arrived from Ads.
+
+When those jobs get mixed, you get fluent nonsense — confident answers about a refund window that never existed.
+
+## Grounded FAQ in practice
+
+GroundFAQ is deliberately narrow:
+
+- Index URLs and files you control.
+- Retrieve relevant chunks at ask time.
+- Answer with citations when coverage is strong.
+- Label partial matches.
+- Capture a lead when coverage fails.
+
+No browsing the open web. No “probably true” pricing.
+
+## When generic chat still wins
+
+Use general AI for drafts, research, and internal brainstorming. Keep the **customer-facing** layer grounded. Marketing owns the published pages; the widget should not invent a second version of reality.
+
+## Try the contrast yourself
+
+On the [demo page](/demo), ask a covered FAQ question and an out-of-scope one. You should feel the difference between proof and a polite dead-end that still captures demand.
+
+Then [create a free account](/register) and point GroundFAQ at your own FAQ.`,
+        `## Różne zadania, różne narzędzia
+
+Ogólny asystent AI jest trenowany, by pomagać w skali internetu. Widget FAQ na stronie ma jedno zadanie: reprezentować **Twoje** polityki, ceny i prawdę produktową wobec kogoś, kto mógł przyjść z Ads.
+
+Gdy te zadania się mieszają, dostajesz płynny nonsens — pewne siebie odpowiedzi o oknie zwrotu, którego nigdy nie było.
+
+## Grounded FAQ w praktyce
+
+GroundFAQ jest celowo wąski:
+
+- Indeksujesz URL-e i pliki, które kontrolujesz.
+- W momencie pytania pobierane są relevantne fragmenty.
+- Przy silnym pokryciu — odpowiedź z cytatem.
+- Częściowe dopasowania są oznaczone.
+- Gdy pokrycia brak — lead.
+
+Bez przeglądania otwartej sieci. Bez „prawdopodobnie prawdziwego” cennika.
+
+## Kiedy generyczny chat nadal wygrywa
+
+Używaj ogólnego AI do draftów, researchu i wewnętrznej burzy mózgów. Warstwę **dla klienta** trzymaj ugruntowaną. Marketing jest właścicielem opublikowanych stron; widget nie powinien wymyślać drugiej wersji rzeczywistości.
+
+## Sprawdź kontrast sam
+
+Na [stronie demo](/demo) zadaj pytanie pokryte FAQ i pytanie poza zakresem. Powinieneś poczuć różnicę między dowodem a uprzejmym dead-endem, który i tak zbiera popyt.
+
+Potem [załóż darmowe konto](/register) i skieruj GroundFAQ na własne FAQ.`
+      ),
+      publishedAt: "2026-07-28T09:00:00.000Z",
+    },
+    {
+      slug: "citation-ux-for-ads-landing-pages",
+      title: loc(
+        "Citation UX for Ads landing pages",
+        "UX cytatów na landingach z Ads"
+      ),
+      excerpt: loc(
+        "Paid visitors are sceptical. Show the source next to the claim — and never dress unknown up as confirmed.",
+        "Płatny ruch jest sceptyczny. Pokaż źródło obok twierdzenia — i nigdy nie ubieraj „nieznanego” w „potwierdzone”."
+      ),
+      content: richTextMarkdown(
+        `## Paid traffic raises the bar
+
+Someone who clicked an ad already spent money before they asked a question. If the chat invents a discount, bundle, or SLA, you paid for a lead that distrusts you.
+
+Citation UX is how you keep that session honest without removing self-serve FAQ.
+
+## What good citation UX looks like
+
+- **Inline proof** — links sit next to the claim, not buried in a footer.
+- **Real destinations** — clicks land on the page that justified the answer.
+- **Visible status** — confirmed / partial / unknown so uncertainty is never cosmetically upgraded.
+- **Soft lead on unknown** — capture intent without a fake paragraph of policy.
+
+GroundFAQ’s widget is built around those four.
+
+## Pair chat with the right pages
+
+Index the landing page, pricing, FAQ, and terms you actually want Ads traffic to trust. If a campaign promises something the site does not say, fix the page first — the bot will not paper over the gap forever (and should not).
+
+## Ship it this week
+
+1. [Start free](/register) and crawl your primary landing URL.
+2. Embed the script on that page.
+3. Ask the three questions your ads imply.
+4. Click every citation. Fix anything that looks thin.
+
+When gaps show up, treat them as content briefs — that is the product loop.`,
+        `## Płatny ruch podnosi poprzeczkę
+
+Ktoś, kto kliknął reklamę, wydał pieniądze zanim zadał pytanie. Jeśli chat wymyśli rabat, pakiet albo SLA, zapłaciłeś za leada, który Ci nie ufa.
+
+UX cytatów utrzymuje tę sesję w uczciwości — bez zabierania self-serve FAQ.
+
+## Jak wygląda dobry UX cytatów
+
+- **Dowód w linii** — linki obok twierdzenia, nie schowane w stopce.
+- **Prawdziwe cele** — klik ląduje na stronie, która uzasadniła odpowiedź.
+- **Widoczny status** — potwierdzone / częściowe / nieznane, żeby niepewność nie dostała kosmetycznej promocji.
+- **Miękki lead przy nieznanym** — zbierz intencję bez fałszywego akapitu polityki.
+
+Widget GroundFAQ jest zbudowany wokół tych czterech punktów.
+
+## Sparuj chat z właściwymi stronami
+
+Zindeksuj landing, cennik, FAQ i regulamin, którym naprawdę chcesz, by ruch z Ads ufał. Jeśli kampania obiecuje coś, czego nie ma na stronie — najpierw popraw stronę. Bot nie powinien papierować luki na zawsze (i nie będzie).
+
+## Odpal to w tym tygodniu
+
+1. [Zacznij za darmo](/register) i zcrawluj główny URL landingu.
+2. Osadź skrypt na tej stronie.
+3. Zadaj trzy pytania, które sugerują Twoje reklamy.
+4. Kliknij każdy cytat. Popraw wszystko, co wygląda cienko.
+
+Gdy pojawią się luki — traktuj je jak briefy contentowe. To jest pętla produktu.`
+      ),
+      publishedAt: "2026-07-30T11:00:00.000Z",
     },
   ] as const;
 }
@@ -832,16 +1150,29 @@ async function upsertPost(payload: Payload, slug: string, data: Record<string, u
     collection: "posts",
     where: { slug: { equals: slug } },
     limit: 1,
-    locale: "all",
+    locale: "en",
     pagination: false,
   });
 
+  const title = data.title as LocaleMap;
+  const excerpt = data.excerpt as LocaleMap;
+  const content = data.content as { en: unknown };
+  const publishedAt = data.publishedAt as string;
+
   if (found.docs[0]) {
+    const id = found.docs[0].id;
+    // Per-locale update — `locale: "all"` often skips rich-text `content` on existing posts.
     await payload.update({
       collection: "posts",
-      id: found.docs[0].id,
-      data: { ...data, _status: "published" },
-      locale: "all",
+      id,
+      locale: "en",
+      data: {
+        title: title.en,
+        excerpt: excerpt.en,
+        content: content.en,
+        publishedAt,
+        _status: "published",
+      },
       draft: false,
     });
     return "updated";
@@ -871,7 +1202,7 @@ async function main() {
     data: siteSettingsData(),
     locale: "all",
   });
-  console.log("Updated siteSettings (en + pl)");
+  console.log("Updated siteSettings (en)");
 
   let pagesCreated = 0;
   let pagesUpdated = 0;

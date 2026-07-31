@@ -10,6 +10,12 @@ export function slugifyIntent(message: string): string {
   return message.trim().toLowerCase().replace(/\s+/g, " ").slice(0, INTENT_KEY_MAX_LENGTH);
 }
 
+export type RecordKnowledgeGapResult = {
+  isNew: boolean;
+  intentKey: string;
+  count: number;
+};
+
 /**
  * Upserts a `knowledge_gaps` row for an `unknown`-status answer, grouped by a
  * simple intent-key slug of the question. Tries an atomic insert first (the
@@ -21,10 +27,10 @@ export async function recordKnowledgeGap(params: {
   tenantId: string;
   agentId: string;
   message: string;
-}) {
+}): Promise<RecordKnowledgeGapResult | null> {
   const { tenantId, agentId, message } = params;
   const intentKey = slugifyIntent(message);
-  if (!intentKey) return;
+  if (!intentKey) return null;
 
   const [inserted] = await db
     .insert(knowledgeGaps)
@@ -34,9 +40,11 @@ export async function recordKnowledgeGap(params: {
     })
     .returning();
 
-  if (inserted) return inserted;
+  if (inserted) {
+    return { isNew: true, intentKey, count: inserted.count };
+  }
 
-  return db.transaction(async (tx) => {
+  const updated = await db.transaction(async (tx) => {
     const [existing] = await tx
       .select()
       .from(knowledgeGaps)
@@ -55,7 +63,7 @@ export async function recordKnowledgeGap(params: {
         .insert(knowledgeGaps)
         .values({ tenantId, agentId, intentKey, count: 1, sampleQuestions: [message] })
         .returning();
-      return row;
+      return row ? { isNew: true as const, intentKey, count: row.count } : null;
     }
 
     const priorSamples = Array.isArray(existing.sampleQuestions)
@@ -73,6 +81,9 @@ export async function recordKnowledgeGap(params: {
       })
       .where(eq(knowledgeGaps.id, existing.id))
       .returning();
-    return row;
+
+    return row ? { isNew: false as const, intentKey, count: row.count } : null;
   });
+
+  return updated;
 }

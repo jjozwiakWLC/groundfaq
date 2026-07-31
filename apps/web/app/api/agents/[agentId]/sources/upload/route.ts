@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { AgentAccessError, getAgentForMember } from "@/lib/agents";
 import { ingestQueue } from "@/lib/queues";
+import { assertCanAddFileSource } from "@/lib/source-limits";
 
 // Buffers uploaded files in memory (Buffer/base64), never touching disk.
 export const runtime = "nodejs";
@@ -63,6 +64,14 @@ export async function POST(request: Request, { params }: RouteContext) {
 
   if (file.size > MAX_UPLOAD_BYTES) {
     return NextResponse.json({ error: "file_too_large" }, { status: 413 });
+  }
+
+  const limit = await assertCanAddFileSource(agent.tenantId, agent.id);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: limit.error, max: limit.max },
+      { status: 403 }
+    );
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());

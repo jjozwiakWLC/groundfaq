@@ -2,19 +2,22 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { agents, conversations, messages } from "@groundfaq/db";
-import { isStrictMode } from "@groundfaq/answer-engine";
+import { isStrictMode, isCitationMode } from "@groundfaq/answer-engine";
 import { db } from "@/lib/db";
 import { createLlmProvider } from "@/lib/llm/provider";
 import { hybridSearch } from "@/lib/rag/hybrid-search";
 import { generateAnswer } from "@/lib/rag/answer";
+import { detectMessageLocale, inferLocaleFromTexts, type MessageLocale } from "@/lib/rag/locale";
 import { recordKnowledgeGap } from "@/lib/rag/knowledge-gaps";
+import { alertNewKnowledgeGap } from "@/lib/notify/gap-alerts";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { corsPreflight, withCors } from "@/lib/cors";
 import {
-  FREE_MONTHLY_MESSAGE_LIMIT,
+  getTenantPlan,
   isOverMessageLimit,
   recordMessageUsage,
 } from "@/lib/usage";
+import { getMessageLimit } from "@/lib/plans";
 
 const MAX_MESSAGE_LENGTH = 4000;
 
@@ -72,11 +75,16 @@ export async function POST(request: Request) {
   }
 
   if (await isOverMessageLimit(agent.tenantId)) {
+    const plan = await getTenantPlan(agent.tenantId);
+    const limit = getMessageLimit(plan);
     return withCors(
       NextResponse.json(
         {
           error: "usage_limit_exceeded",
-          message: `Free plan limit of ${FREE_MONTHLY_MESSAGE_LIMIT} messages per month reached. Upgrade to continue.`,
+          message:
+            limit === null
+              ? "Message limit reached. Upgrade to continue."
+              : `Plan limit of ${limit} messages per month reached. Upgrade to continue.`,
         },
         { status: 429 }
       )
@@ -116,6 +124,16 @@ export async function POST(request: Request) {
 
   const strictMode = isStrictMode(agent.strictMode) ? agent.strictMode : "balanced";
   const provider = createLlmProvider();
+  const languages = (agent.languages ?? ["en"]).filter(
+    (l): l is MessageLocale => l === "en"
+  );
+  const inferred = inferLocaleFromTexts([
+    agent.welcomeMessage,
+    ...(agent.suggestedQuestions ?? []),
+  ]);
+  const detected = detectMessageLocale(message, inferred);
+  const defaultLocale: MessageLocale =
+    languages.includes(detected) ? detected : (languages[0] ?? inferred);
 
   let result;
   try {
@@ -123,6 +141,11 @@ export async function POST(request: Request) {
       message,
       strictMode,
       provider,
+      smallTalkEnabled: agent.smallTalkEnabled,
+      suggestedQuestions: agent.suggestedQuestions,
+      citationMode: isCitationMode(agent.citationMode) ? agent.citationMode : "inline_collapsed",
+      leadFormEnabled: agent.leadFormEnabled,
+      defaultLocale,
       retrieve: (query) =>
         hybridSearch({ tenantId: agent.tenantId, agentId: agent.id, query, provider }),
     });
@@ -149,7 +172,14 @@ export async function POST(request: Request) {
     .where(eq(conversations.id, conversation.id));
 
   if (result.status === "unknown") {
-    await recordKnowledgeGap({ tenantId: agent.tenantId, agentId: agent.id, message });
+    const gap = await recordKnowledgeGap({
+      tenantId: agent.tenantId,
+      agentId: agent.id,
+      message,
+    });
+    if (gap?.isNew) {
+      void alertNewKnowledgeGap({ tenantId: agent.tenantId, question: message });
+    }
   }
 
   return withCors(
@@ -159,6 +189,7 @@ export async function POST(request: Request) {
       answer: result.answer,
       citations: result.citations,
       leadForm: result.leadForm,
+      suggestedQuestions: result.suggestedQuestions ?? [],
     })
   );
 }

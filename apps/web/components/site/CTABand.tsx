@@ -28,13 +28,25 @@ export function CTABand({
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {primaryCta?.label && primaryCta.href ? (
               <Button asChild>
-                <Link href={primaryCta.href as "/"}>{primaryCta.label}</Link>
+                <Link href={primaryCta.href as "/"} data-cta="start-free">
+                  {primaryCta.label}
+                </Link>
               </Button>
             ) : null}
             {secondaryCta?.label && secondaryCta.href ? (
-              <Button asChild variant="secondary">
-                <Link href={secondaryCta.href as "/"}>{secondaryCta.label}</Link>
-              </Button>
+              secondaryCta.href.startsWith("#") ? (
+                <Button asChild variant="secondary">
+                  <a href={secondaryCta.href} data-cta="try-demo">
+                    {secondaryCta.label}
+                  </a>
+                </Button>
+              ) : (
+                <Button asChild variant="secondary">
+                  <Link href={secondaryCta.href as "/"} data-cta="try-demo">
+                    {secondaryCta.label}
+                  </Link>
+                </Button>
+              )
             ) : null}
           </div>
         </div>

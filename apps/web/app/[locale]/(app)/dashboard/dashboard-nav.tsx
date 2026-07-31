@@ -7,9 +7,18 @@ const links = [
   { href: "/dashboard", key: "overview" as const },
   { href: "/dashboard/sources", key: "sources" as const },
   { href: "/dashboard/conversations", key: "conversations" as const },
+  { href: "/dashboard/gaps", key: "gaps" as const },
   { href: "/dashboard/leads", key: "leads" as const },
+  { href: "/dashboard/team", key: "team" as const },
   { href: "/dashboard/settings", key: "settings" as const },
 ];
+
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/dashboard") {
+    return pathname === "/dashboard";
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function DashboardNav() {
   const t = useTranslations("Dashboard.nav");
@@ -18,7 +27,7 @@ export function DashboardNav() {
   return (
     <nav className="flex flex-wrap gap-1 border-b border-slate-200 pb-4">
       {links.map(({ href, key }) => {
-        const active = pathname === href;
+        const active = isActive(pathname, href);
         return (
           <Link
             key={href}

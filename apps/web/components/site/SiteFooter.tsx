@@ -1,10 +1,11 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import type { Locale } from "@/i18n/routing";
 import { getSiteSettings } from "@/lib/cms/getSiteSettings";
-import { LocaleSwitcher } from "./LocaleSwitcher";
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const settings = await getSiteSettings(locale);
+  const t = await getTranslations({ locale, namespace: "Marketing.footer" });
   const brandName = settings.brandName ?? "GroundFAQ";
   const columns = settings.footerColumns ?? [];
 
@@ -19,12 +20,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             >
               {brandName}
             </Link>
-            <p className="mt-3 text-sm text-[var(--muted)]">
-              Grounded answers with proof for service teams.
-            </p>
-            <div className="mt-4">
-              <LocaleSwitcher locale={locale} />
-            </div>
+            <p className="mt-3 text-sm text-[var(--muted)]">{t("tagline")}</p>
           </div>
 
           {columns.map((column) => (

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { CmsPageContent } from "@/components/cms/CmsPageContent";
-import { DemoWidgetEmbed } from "@/components/marketing/DemoWidgetEmbed";
 import { getPageBySlug } from "@/lib/cms/getPage";
 import { pageMetadataFromPage } from "@/lib/cms/marketingPage";
 import type { Locale } from "@/i18n/routing";
@@ -16,13 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadataFromPage(page);
 }
 
+/** Single inline hero chat (same as home) — no floating second widget. */
 export default async function DemoPage({ params }: Props) {
   const { locale } = await params;
 
   return (
     <main>
       <CmsPageContent slug="demo" locale={locale as Locale} />
-      <DemoWidgetEmbed />
     </main>
   );
 }
