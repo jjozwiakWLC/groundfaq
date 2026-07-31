@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { convertLexicalToHTML } from "@payloadcms/richtext-lexical/html";
-import type { SerializedEditorState } from "lexical";
 
 import { Prose } from "@/components/site/Prose";
 import { Link } from "@/i18n/routing";
 import { enhanceArticleHtml, readingTimeMinutes } from "@/lib/cms/blog-html";
+import { lexicalToHtml } from "@/lib/cms/lexical-html";
 import { getPostBySlug, getPublishedPosts } from "@/lib/cms/getPosts";
 import type { Locale } from "@/i18n/routing";
 
@@ -42,14 +41,6 @@ function formatDate(date: string | null | undefined, locale: string) {
     month: "long",
     day: "numeric",
   }).format(new Date(date));
-}
-
-function lexicalToHtml(content: unknown): string {
-  if (!content || typeof content !== "object") return "";
-  return convertLexicalToHTML({
-    data: content as SerializedEditorState,
-    disableContainer: true,
-  });
 }
 
 export default async function BlogPostPage({ params }: Props) {

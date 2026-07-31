@@ -1,15 +1,8 @@
-import { convertLexicalToHTML } from "@payloadcms/richtext-lexical/html";
-import type { SerializedEditorState } from "lexical";
-
 import { Prose } from "@/components/site/Prose";
+import { lexicalToHtml } from "@/lib/cms/lexical-html";
 
 export function RichTextContent({ content }: { content: unknown }) {
-  if (!content || typeof content !== "object") return null;
-
-  const html = convertLexicalToHTML({
-    data: content as SerializedEditorState,
-    disableContainer: true,
-  });
+  const html = lexicalToHtml(content);
 
   if (!html.trim()) return null;
 
