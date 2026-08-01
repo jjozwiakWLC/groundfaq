@@ -16,7 +16,10 @@ declare module "next-auth" {
 }
 
 const authSecret = process.env.AUTH_SECRET;
-if (process.env.NODE_ENV === "production" && !authSecret) {
+// Fail fast at runtime boot, but not during `next build` ("Collecting page
+// data" imports route modules with NODE_ENV=production and no runtime env).
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+if (process.env.NODE_ENV === "production" && !authSecret && !isBuildPhase) {
   throw new Error("AUTH_SECRET is required in production");
 }
 
