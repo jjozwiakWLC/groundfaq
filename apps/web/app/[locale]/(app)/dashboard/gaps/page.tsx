@@ -4,6 +4,7 @@ import { knowledgeGaps } from "@groundfaq/db";
 import { Link, redirect } from "@/i18n/routing";
 import { getDashboardContext } from "@/lib/dashboard-context";
 import { db } from "@/lib/db";
+import { GapAnswerPanel } from "./gap-answer-panel";
 import { ResolveGapButton } from "./resolve-gap-button";
 
 type Props = {
@@ -122,11 +123,12 @@ export default async function GapsPage({ params, searchParams }: Props) {
                         {t("resolvedAt")}: {gap.resolvedAt.toLocaleString(locale)}
                       </p>
                     ) : null}
+                    {!showResolved ? <GapAnswerPanel gapId={gap.id} /> : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Link
                       href="/dashboard/sources"
-                      className="rounded-full bg-[var(--blue)] px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
+                      className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-[var(--bg)]"
                     >
                       {t("addSource")}
                     </Link>

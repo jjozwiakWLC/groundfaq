@@ -3,11 +3,14 @@ import { Link } from "@/i18n/routing";
 import type { Locale } from "@/i18n/routing";
 import { getSiteSettings } from "@/lib/cms/getSiteSettings";
 
+type FooterLink = { label?: string | null; href?: string | null };
+type FooterColumn = { title?: string | null; links?: FooterLink[] | null };
+
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const settings = await getSiteSettings(locale);
   const t = await getTranslations({ locale, namespace: "Marketing.footer" });
   const brandName = settings.brandName ?? "GroundFAQ";
-  const columns = settings.footerColumns ?? [];
+  const columns = (settings.footerColumns ?? []) as FooterColumn[];
 
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--surface)]">

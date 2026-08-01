@@ -1,3 +1,4 @@
+import { Link } from "@/i18n/routing";
 import { RevealSection } from "./RevealSection";
 
 type ProofItem = {
@@ -42,6 +43,7 @@ const DEMO_COPY = {
   sources: "Sources (1)",
   sourceTitle: "Shipping & delivery FAQ",
   caption: "Citations in action — same UI your visitors see.",
+  demoLink: "Ask it yourself in the live demo →",
 } as const;
 
 export function ProofPanel({
@@ -94,6 +96,12 @@ export function ProofPanel({
                   </ol>
                 </details>
               </div>
+              <Link
+                href="/demo"
+                className="inline-block pt-1 text-sm font-semibold text-[var(--blue)] hover:underline"
+              >
+                {demo.demoLink}
+              </Link>
             </div>
           </figure>
 

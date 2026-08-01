@@ -11,7 +11,7 @@ import { convertMarkdownToLexical, editorConfigFactory } from "@payloadcms/richt
 import type { SanitizedServerEditorConfig } from "@payloadcms/richtext-lexical";
 import { getPayload, type Payload } from "payload";
 
-import config from "../payload.config.ts";
+import config from "../payload.config";
 
 const DEFAULT_SEED_EMAIL = "admin@groundfaq.local";
 const DEFAULT_SEED_PASSWORD = "changeme-admin";
@@ -130,18 +130,6 @@ function siteSettingsData() {
       {
         label: loc("Blog", "Blog"),
         href: "/blog",
-      },
-      {
-        label: loc("Security", "Bezpieczeństwo"),
-        href: "/security",
-      },
-      {
-        label: loc("About", "O nas"),
-        href: "/about",
-      },
-      {
-        label: loc("Contact", "Kontakt"),
-        href: "/contact",
       },
     ],
     footerColumns: [
@@ -263,8 +251,8 @@ function homePage() {
           {
             title: loc("Leads from knowledge gaps", "Leady z luk w wiedzy"),
             body: loc(
-              "Every unknown is a capture opportunity — not a dead-end chat bubble.",
-              "Każde „nieznane” to szansa na kontakt — nie martwa bańka czatu."
+              "Every unknown captures contact — then you close the gap in one click: AI drafts the answer from your sources, you approve, the widget answers it from then on.",
+              "Każde „nieznane” zbiera kontakt — a lukę zamykasz jednym klikiem: AI szkicuje odpowiedź z Twoich źródeł, Ty zatwierdzasz, widget odpowiada od tej pory."
             ),
             iconKey: "leads",
           },
@@ -410,10 +398,10 @@ function featuresPage() {
             iconKey: "leads",
           },
           {
-            title: loc("Knowledge gaps dashboard", "Dashboard luk w wiedzy"),
+            title: loc("Close gaps in one click", "Zamykaj luki jednym klikiem"),
             body: loc(
-              "Cluster unanswered questions by intent, see how often they were asked, then publish and re-index.",
-              "Grupuj pytania bez odpowiedzi, zobacz częstotliwość, potem publikuj i indeksuj ponownie."
+              "Unanswered questions cluster by intent. Draft the answer with AI from your own sources, edit, publish — the widget answers it immediately.",
+              "Pytania bez odpowiedzi grupują się intencjami. Wygeneruj odpowiedź AI z własnych źródeł, edytuj, publikuj — widget odpowiada od razu."
             ),
             iconKey: "sources",
           },
@@ -811,6 +799,143 @@ function securityPage() {
   };
 }
 
+function privacyPage() {
+  return {
+    title: loc("Privacy Policy"),
+    seo: {
+      metaTitle: loc("Privacy Policy | GroundFAQ"),
+      metaDescription: loc(
+        "What data GroundFAQ collects, why, and how long we keep it. Plain language, GDPR-minded."
+      ),
+    },
+    sections: [
+      {
+        blockType: "hero" as const,
+        headline: loc("Privacy Policy"),
+        subcopy: loc("Last updated: August 1, 2026. Plain language, no dark patterns."),
+        primaryCta: cta(loc("Contact us"), "/contact"),
+        secondaryCta: cta(loc("Terms of Service"), "/terms"),
+        showLiveChat: false,
+      },
+      {
+        blockType: "richText" as const,
+        content: richTextMarkdown(
+          `## Who we are
+
+GroundFAQ ("we", "us") provides an embeddable FAQ chat widget that answers website visitors' questions from content our customers publish. For account and billing data we act as a data controller. For content our customers index and for their visitors' conversations we act as a data processor on the customer's behalf.
+
+Contact: privacy@groundfaq.app.
+
+## What we collect
+
+- **Account data** — name, email, password hash, and billing details when you register or subscribe.
+- **Sources** — pages and files you choose to index. We store the extracted text and search embeddings so the widget can answer from it.
+- **Conversations** — messages visitors send to the widget, the answers given, and the confidence status of each answer.
+- **Leads** — contact details a visitor voluntarily submits through the lead form (email, phone, note).
+- **Usage data** — message counts and technical logs needed to run the service, enforce plan limits, and prevent abuse.
+
+We do not sell personal data. We do not use your indexed content or conversations to train foundation models.
+
+## Why we process it
+
+- To deliver the service: index sources, answer questions, capture leads, and notify you about them.
+- To bill you and enforce plan limits.
+- To keep the service secure (rate limiting, abuse prevention).
+- To send transactional email (password resets, lead alerts, weekly digests you enabled).
+
+## Subprocessors
+
+We rely on a small set of infrastructure providers: cloud hosting and a managed PostgreSQL database, OpenAI (embeddings and answer generation — content is sent for processing, not for training), Stripe (payments), and a transactional email provider. A current list is available on request at privacy@groundfaq.app.
+
+## Retention
+
+Account data lives as long as your account. Sources, conversations, and leads live until you delete them or close your account, after which they are removed from production systems within 30 days. Backups roll off on a fixed schedule.
+
+## Your rights
+
+If you are in the EU/EEA you can request access, correction, export, or deletion of your personal data, and object to or restrict processing. Email privacy@groundfaq.app and we will respond within 30 days. Visitors of our customers' websites should direct requests to the website owner first — we support our customers in fulfilling them.
+
+## Cookies
+
+The marketing site uses only what is technically necessary plus privacy-friendly analytics. The widget sets a local identifier so a conversation can continue across page loads; it is not used for cross-site tracking.
+
+## Changes
+
+We will announce material changes to this policy by email and on this page at least 14 days before they take effect.`
+        ),
+      },
+    ],
+  };
+}
+
+function termsPage() {
+  return {
+    title: loc("Terms of Service"),
+    seo: {
+      metaTitle: loc("Terms of Service | GroundFAQ"),
+      metaDescription: loc(
+        "The agreement covering your use of GroundFAQ: plans, acceptable use, AI answer disclaimer, and liability."
+      ),
+    },
+    sections: [
+      {
+        blockType: "hero" as const,
+        headline: loc("Terms of Service"),
+        subcopy: loc("Last updated: August 1, 2026. The short version: use the service honestly, we keep it running, your content stays yours."),
+        primaryCta: cta(loc("Contact us"), "/contact"),
+        secondaryCta: cta(loc("Privacy Policy"), "/privacy"),
+        showLiveChat: false,
+      },
+      {
+        blockType: "richText" as const,
+        content: richTextMarkdown(
+          `## 1. The service
+
+GroundFAQ provides an embeddable chat widget that answers questions from sources you index, shows confidence statuses and citations, and captures leads when it cannot answer. These terms are an agreement between you and GroundFAQ.
+
+## 2. Your account
+
+You are responsible for your credentials and for activity under your account. You must provide accurate information and be authorized to act for the business you register.
+
+## 3. Your content
+
+You keep all rights to the sources you index and the leads you collect. You grant us the limited license needed to store, process, and display that content to operate the service — nothing more. You are responsible for having the right to index the content you add.
+
+## 4. AI answers
+
+Answers are generated from your sources by AI. We label confidence honestly (confirmed, partial, unknown) and cite sources, but we do not guarantee that any individual answer is complete or error-free. You are responsible for the accuracy of the source content the widget answers from, and for reviewing answers where they carry legal or financial weight.
+
+## 5. Plans and billing
+
+Free and paid plans are described on the pricing page, including message and source limits. Paid plans bill monthly through Stripe and you can cancel anytime — cancellation takes effect at the end of the billing period, with no further charges. We may change prices with at least 30 days' notice; changes apply from your next billing period.
+
+## 6. Acceptable use
+
+Do not use GroundFAQ to index or distribute unlawful content, to spam, to probe or disrupt the service, or to misrepresent AI answers as human. We may suspend accounts that put the service or other customers at risk, and will tell you why.
+
+## 7. Availability and support
+
+We aim for high availability but do not promise uninterrupted service. Support is provided by email according to your plan.
+
+## 8. Liability
+
+To the extent permitted by law, our total liability is capped at the amounts you paid us in the 12 months before the claim. We are not liable for indirect or consequential damages, or for decisions made solely on the basis of AI-generated answers.
+
+## 9. Termination
+
+You can delete your account at any time; we then delete your data as described in the Privacy Policy. We may terminate for material breach with notice.
+
+## 10. Changes and governing law
+
+We will announce material changes to these terms at least 14 days in advance. These terms are governed by Polish law; disputes go to the courts having jurisdiction over our registered office.
+
+Questions? legal@groundfaq.app.`
+        ),
+      },
+    ],
+  };
+}
+
 const PAGE_DEFINITIONS = [
   { slug: "home", data: homePage },
   { slug: "features", data: featuresPage },
@@ -820,6 +945,8 @@ const PAGE_DEFINITIONS = [
   { slug: "about", data: aboutPage },
   { slug: "contact", data: contactPage },
   { slug: "security", data: securityPage },
+  { slug: "privacy", data: privacyPage },
+  { slug: "terms", data: termsPage },
 ] as const;
 
 function postDefinitions() {
@@ -1118,29 +1245,43 @@ async function ensureAdminUser(payload: Payload) {
   return { created: true, email };
 }
 
+/** Recursively unwraps `{ en: value }` locale maps so data can be written with `locale: "en"`. */
+function unwrapEn(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(unwrapEn);
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const keys = Object.keys(record);
+    if (keys.length === 1 && keys[0] === "en") return unwrapEn(record.en);
+    return Object.fromEntries(keys.map((k) => [k, unwrapEn(record[k])]));
+  }
+  return value;
+}
+
 async function upsertPage(payload: Payload, slug: string, data: Record<string, unknown>) {
   const found = await payload.find({
     collection: "pages",
     where: { slug: { equals: slug } },
     limit: 1,
-    locale: "all",
+    locale: "en",
     pagination: false,
   });
+
+  const enData = unwrapEn(data) as Record<string, unknown>;
 
   if (found.docs[0]) {
     await payload.update({
       collection: "pages",
       id: found.docs[0].id,
-      data,
-      locale: "all",
+      data: enData,
+      locale: "en",
     });
     return "updated";
   }
 
   await payload.create({
     collection: "pages",
-    data: { slug, ...data },
-    locale: "all",
+    data: { slug, ...enData },
+    locale: "en",
   });
   return "created";
 }

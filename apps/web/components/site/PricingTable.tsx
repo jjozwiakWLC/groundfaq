@@ -69,6 +69,9 @@ export function PricingTable({
             </div>
           ))}
         </div>
+        <p className="mt-8 text-center text-sm text-[var(--muted)]">
+          Cancel anytime · No credit card required for Free · Your content stays yours
+        </p>
       </div>
     </RevealSection>
   );

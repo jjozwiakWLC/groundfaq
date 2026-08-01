@@ -118,7 +118,7 @@ export default async function SourcesPage({ params }: Props) {
                       {source.url ?? source.filename ?? source.type}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {source.type}
+                      {source.type === "qa" ? "Q&A" : source.type}
                       {` · ${t("pagesCount", { count: pageCount })}`}
                       {source.lastCrawledAt
                         ? ` · ${t("lastCrawled")}: ${source.lastCrawledAt.toLocaleString(locale)}`

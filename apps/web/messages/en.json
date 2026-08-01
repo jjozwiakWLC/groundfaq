@@ -260,7 +260,7 @@
     "gaps": {
       "title": "Knowledge gaps",
       "description": "Questions your sources could not answer — ranked by how often visitors asked.",
-      "salesHint": "Treat every gap as a content brief: publish the answer, re-index, and close the loop — or follow up the lead in Conversations.",
+      "salesHint": "Every gap is demand you have not answered yet. Draft the answer with AI, review, publish — the widget starts answering it immediately.",
       "open": "Open",
       "resolved": "Resolved",
       "emptyOpen": "No open gaps — your FAQ is covering what visitors ask.",
@@ -272,7 +272,20 @@
       "resolving": "Saving…",
       "addSource": "Add source for this",
       "updated": "Updated",
-      "resolvedAt": "Resolved"
+      "resolvedAt": "Resolved",
+      "draftCta": "Answer with AI",
+      "drafting": "Drafting from your sources…",
+      "draftError": "Could not draft an answer. Check that OpenAI is configured and try again.",
+      "draftHint": "Drafted from your indexed sources. Review, edit, and publish — visitors only ever see what you approve.",
+      "draftNoContext": "Your sources do not cover this yet, so this is a template. Fill in the facts before publishing.",
+      "questionLabel": "Question",
+      "answerLabel": "Answer",
+      "publishCta": "Publish to knowledge base",
+      "publishing": "Publishing…",
+      "publishError": "Could not publish. Please try again.",
+      "published": "Published. The widget can answer this question right now — the gap is marked resolved.",
+      "discard": "Discard",
+      "fillInWarning": "Replace every [FILL IN] placeholder before publishing."
     },
     "leads": {
       "title": "Leads",
@@ -415,39 +428,14 @@
       "planFreeCta": "Start free",
       "planStarterName": "Starter",
       "planStarterPrice": "$49/mo",
-      "planStarterBody": "Higher limits, priority crawl, email support.",
+      "planStarterBody": "5,000 messages/month, more sources, email support.",
       "planStarterCta": "See pricing",
       "planGrowthName": "Growth",
       "planGrowthPrice": "$149/mo",
-      "planGrowthBody": "Multiple agents, usage analytics, onboarding help.",
+      "planGrowthBody": "Unlimited messages, 50+ sources, weekly gaps digest.",
       "planGrowthCta": "See pricing",
       "finalTitle": "Ship answers your customers can verify.",
       "finalLede": "Connect sources, embed the widget, and stop gambling with invented replies."
-    },
-    "pricing": {
-      "title": "Simple pricing",
-      "subtitle": "Start free. Upgrade when you need more volume and support.",
-      "free": {
-        "name": "Free",
-        "price": "$0",
-        "description": "One agent, 50 messages/month, URL + file sources.",
-        "cta": "Join waitlist",
-        "mailtoSubject": "GroundFAQ Free plan waitlist"
-      },
-      "starter": {
-        "name": "Starter",
-        "price": "$49/mo",
-        "description": "Higher limits, priority crawl, email support.",
-        "cta": "Join waitlist",
-        "mailtoSubject": "GroundFAQ Starter plan waitlist"
-      },
-      "growth": {
-        "name": "Growth",
-        "price": "$149/mo",
-        "description": "Multiple agents, usage analytics, onboarding help.",
-        "cta": "Contact sales",
-        "mailtoSubject": "GroundFAQ Growth plan inquiry"
-      }
     },
     "demo": {
       "title": "Live demo",
