@@ -27,7 +27,7 @@ export default async function AcceptInvitePage({
         <AcceptInviteButton token={token} locale={locale} />
       </div>
       <p className="mt-4 text-xs text-[var(--muted)]">
-        <Link href="/dashboard" className="text-[var(--blue)] underline">
+        <Link href="/dashboard" className="text-[var(--stamp)] underline">
           {t("backToDashboard")}
         </Link>
       </p>

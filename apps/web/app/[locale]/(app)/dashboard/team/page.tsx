@@ -43,22 +43,22 @@ export default async function TeamPage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl font-semibold text-slate-900">{t("title")}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t("description")}</p>
+        <h1 className="font-display text-2xl font-semibold text-[var(--ink)]">{t("title")}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">{t("description")}</p>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">
           {t("members")}
         </h2>
-        <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-[var(--rule)] rounded-xl border border-[var(--rule)] bg-[var(--surface)]">
           {members.map((m) => (
             <li key={m.id} className="flex items-center justify-between px-4 py-3 text-sm">
               <div>
-                <p className="font-medium text-slate-900">{m.name || m.email}</p>
-                <p className="text-slate-500">{m.email}</p>
+                <p className="font-medium text-[var(--ink)]">{m.name || m.email}</p>
+                <p className="text-[var(--muted)]">{m.email}</p>
               </div>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+              <span className="rounded-full bg-[var(--paper-deep)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink)]">
                 {m.role}
               </span>
             </li>
@@ -67,17 +67,17 @@ export default async function TeamPage({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">
           {t("pending")}
         </h2>
         {pending.length === 0 ? (
-          <p className="text-sm text-slate-500">{t("noPending")}</p>
+          <p className="text-sm text-[var(--muted)]">{t("noPending")}</p>
         ) : (
-          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-[var(--rule)] rounded-xl border border-[var(--rule)] bg-[var(--surface)]">
             {pending.map((p) => (
               <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
-                <span className="text-slate-800">{p.email}</span>
-                <span className="text-xs text-slate-500">{p.role}</span>
+                <span className="text-[var(--ink)]">{p.email}</span>
+                <span className="text-xs text-[var(--muted)]">{p.role}</span>
               </li>
             ))}
           </ul>
@@ -85,7 +85,7 @@ export default async function TeamPage({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">
           {t("invite")}
         </h2>
         <InviteForm locale={locale} />

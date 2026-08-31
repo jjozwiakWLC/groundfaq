@@ -19,7 +19,7 @@ export function ResetPasswordForm({ locale, token }: { locale: string; token: st
     return (
       <div className="space-y-4">
         <p className="text-sm text-emerald-700">{t("success")}</p>
-        <Link href="/login" locale={locale} className="font-medium text-[var(--blue)] hover:underline">
+        <Link href="/login" locale={locale} className="font-medium text-[var(--stamp)] hover:underline">
           {t("goLogin")}
         </Link>
       </div>

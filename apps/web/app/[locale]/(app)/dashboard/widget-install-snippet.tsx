@@ -30,13 +30,13 @@ export function WidgetInstallSnippet({ appUrl, widgetKey, copyLabel, copiedLabel
 
   return (
     <div className="space-y-3">
-      <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-950 p-4 text-xs leading-relaxed text-slate-100">
+      <pre className="overflow-x-auto rounded-lg border border-[var(--rule)] bg-[var(--ink)] p-4 text-xs leading-relaxed text-[var(--paper)]">
         <code>{snippet}</code>
       </pre>
       <button
         type="button"
         onClick={onCopy}
-        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+        className="rounded-lg bg-[var(--ink)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--stamp)]"
       >
         {copied ? copiedLabel : copyLabel}
       </button>

@@ -110,7 +110,7 @@ export function GapAnswerPanel({ gapId }: { gapId: string }) {
           type="button"
           disabled={busy || !question.trim() || !answer.trim() || answer.includes("[FILL IN")}
           onClick={publish}
-          className="rounded-full bg-[var(--blue)] px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:opacity-60"
+          className="rounded-full bg-[var(--stamp)] px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:opacity-60"
         >
           {busy ? t("publishing") : t("publishCta")}
         </button>

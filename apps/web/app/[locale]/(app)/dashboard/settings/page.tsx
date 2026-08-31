@@ -28,11 +28,11 @@ export default async function SettingsPage({ params }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t("title")}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t("description")}</p>
+        <h1 className="text-2xl font-semibold text-[var(--ink)]">{t("title")}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">{t("description")}</p>
       </div>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-6">
+      <section className="rounded-lg border border-[var(--rule)] bg-[var(--surface)] p-6">
         <AgentSettingsForm
           locale={locale}
           agentName={agent.name}

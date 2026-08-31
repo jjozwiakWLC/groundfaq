@@ -69,15 +69,15 @@ export default async function SourcesPage({ params }: Props) {
     <div className="space-y-8">
       <SourcesAutoRefresh active={indexing} />
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t("title")}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t("description")}</p>
+        <h1 className="text-2xl font-semibold text-[var(--ink)]">{t("title")}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">{t("description")}</p>
         {indexing ? (
           <p className="mt-2 text-xs text-amber-800">{t("indexingHint")}</p>
         ) : null}
       </div>
 
-      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">{t("addUrl")}</h2>
+      <section className="space-y-4 rounded-lg border border-[var(--rule)] bg-[var(--surface)] p-6">
+        <h2 className="text-lg font-semibold text-[var(--ink)]">{t("addUrl")}</h2>
         <AddUrlForm
           agentId={ctx.agentId}
           placeholder={t("urlPlaceholder")}
@@ -86,7 +86,7 @@ export default async function SourcesPage({ params }: Props) {
         />
       </section>
 
-      <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-6">
+      <section className="space-y-4 rounded-lg border border-[var(--rule)] bg-[var(--surface)] p-6">
         <UploadFileForm
           agentId={ctx.agentId}
           label={t("uploadFile")}
@@ -96,11 +96,11 @@ export default async function SourcesPage({ params }: Props) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">{t("listTitle")}</h2>
+        <h2 className="text-lg font-semibold text-[var(--ink)]">{t("listTitle")}</h2>
         {rows.length === 0 ? (
-          <p className="text-sm text-slate-500">{t("empty")}</p>
+          <p className="text-sm text-[var(--muted)]">{t("empty")}</p>
         ) : (
-          <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+          <ul className="divide-y divide-[var(--rule)] rounded-lg border border-[var(--rule)] bg-[var(--surface)]">
             {rows.map((source) => {
               const friendlyError = humanizeSourceError(source.errorMessage, t);
               const canResync =
@@ -114,10 +114,10 @@ export default async function SourcesPage({ params }: Props) {
                   className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-900">
+                    <p className="truncate text-sm font-medium text-[var(--ink)]">
                       {source.url ?? source.filename ?? source.type}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[var(--muted)]">
                       {source.type === "qa" ? "Q&A" : source.type}
                       {` · ${t("pagesCount", { count: pageCount })}`}
                       {source.lastCrawledAt
@@ -130,7 +130,7 @@ export default async function SourcesPage({ params }: Props) {
                     {pageCount > 0 || source.type === "url" ? (
                       <Link
                         href={`/dashboard/sources/${source.id}`}
-                        className="mt-1.5 inline-block text-xs font-semibold text-[var(--blue)] hover:underline"
+                        className="mt-1.5 inline-block text-xs font-semibold text-[var(--stamp)] hover:underline"
                       >
                         {t("viewPages")}
                       </Link>

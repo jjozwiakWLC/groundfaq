@@ -45,7 +45,7 @@ export default async function ConversationDetailPage({ params }: Props) {
         <Link href="/dashboard/conversations" className="text-sm text-blue-600 hover:underline">
           {t("backToList")}
         </Link>
-        <p className="text-sm text-slate-600">{t("notFound")}</p>
+        <p className="text-sm text-[var(--muted)]">{t("notFound")}</p>
       </div>
     );
   }
@@ -70,8 +70,8 @@ export default async function ConversationDetailPage({ params }: Props) {
         <Link href="/dashboard/conversations" className="text-sm text-blue-600 hover:underline">
           {t("backToList")}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">{t("title")}</h1>
-        <p className="mt-1 text-xs text-slate-500">
+        <h1 className="mt-2 text-2xl font-semibold text-[var(--ink)]">{t("title")}</h1>
+        <p className="mt-1 text-xs text-[var(--muted)]">
           {t("visitor")}: {conversation.visitorId ?? "—"} ·{" "}
           {conversation.updatedAt.toLocaleString(locale)}
         </p>
@@ -87,24 +87,24 @@ export default async function ConversationDetailPage({ params }: Props) {
               className={`rounded-lg border px-4 py-3 ${
                 isUser
                   ? "border-blue-100 bg-blue-50"
-                  : "border-slate-200 bg-white"
+                  : "border-[var(--rule)] bg-[var(--surface)]"
               }`}
             >
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
                   {message.role}
                 </span>
                 {message.status ? (
                   <StatusBadge status={message.status} labels={statusLabels} />
                 ) : null}
               </div>
-              <p className="whitespace-pre-wrap text-sm text-slate-800">{message.content}</p>
+              <p className="whitespace-pre-wrap text-sm text-[var(--ink)]">{message.content}</p>
               {citations.length > 0 ? (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-xs font-medium text-slate-600">
+                  <summary className="cursor-pointer text-xs font-medium text-[var(--muted)]">
                     {t("citations")} ({citations.length})
                   </summary>
-                  <ul className="mt-2 space-y-1 text-xs text-slate-600">
+                  <ul className="mt-2 space-y-1 text-xs text-[var(--muted)]">
                     {citations.map((cite, index) => (
                       <li key={`${cite.url ?? cite.title ?? "c"}-${index}`}>
                         {cite.url ? (

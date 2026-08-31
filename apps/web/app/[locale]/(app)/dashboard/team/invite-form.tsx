@@ -14,18 +14,18 @@ export function InviteForm({ locale }: { locale: string }) {
   );
 
   return (
-    <form action={action} className="flex max-w-lg flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4">
+    <form action={action} className="flex max-w-lg flex-col gap-3 rounded-xl border border-[var(--rule)] bg-[var(--surface)] p-4">
       <input type="hidden" name="locale" value={locale} />
-      <label className="block text-sm font-medium text-slate-700">
+      <label className="block text-sm font-medium text-[var(--ink)]">
         {t("email")}
         <Input name="email" type="email" required className="mt-1" placeholder="colleague@company.com" />
       </label>
-      <label className="block text-sm font-medium text-slate-700">
+      <label className="block text-sm font-medium text-[var(--ink)]">
         {t("role")}
         <select
           name="role"
           defaultValue="member"
-          className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-[var(--rule)] px-3 py-2 text-sm"
         >
           <option value="member">{t("roleMember")}</option>
           <option value="admin">{t("roleAdmin")}</option>

@@ -17,17 +17,12 @@ export function ContactForm({ locale }: { locale: string }) {
 
   if (state && "success" in state) {
     return (
-      <p className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-8 text-center text-[var(--ink)]">
-        {t("success")}
-      </p>
+      <p className="panel px-6 py-8 text-center text-[var(--ink)]">{t("success")}</p>
     );
   }
 
   return (
-    <form
-      action={formAction}
-      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm"
-    >
+    <form action={formAction} className="panel p-6">
       <input type="hidden" name="locale" value={locale} />
       <div className="space-y-4">
         <div className="space-y-2">
@@ -46,7 +41,7 @@ export function ContactForm({ locale }: { locale: string }) {
             required
             minLength={10}
             rows={5}
-            className="flex w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+            className="flex w-full border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--stamp)]"
           />
         </div>
         {state?.error ? (

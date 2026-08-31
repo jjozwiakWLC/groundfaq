@@ -18,16 +18,22 @@ export function CTABand({
   if (!heading) return null;
 
   return (
-    <RevealSection className="border-t border-[var(--border)] py-16">
-      <div className="mx-auto max-w-6xl px-5">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-8 py-12 text-center">
-          <h2 className="font-display text-3xl tracking-tight text-[var(--ink)]">{heading}</h2>
+    <RevealSection className="border-t border-[var(--ink)]">
+      <div className="bg-[var(--ink)] text-[var(--paper)]">
+        <div className="frame py-16">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--paper-deep)]">
+            Close the book · Or start one
+          </p>
+          <h2 className="display mt-3 max-w-[18ch] text-4xl text-[var(--paper)]">{heading}</h2>
           {subcopy ? (
-            <p className="mx-auto mt-3 max-w-2xl text-[var(--muted)]">{subcopy}</p>
+            <p className="mt-4 max-w-2xl text-[var(--paper-deep)]">{subcopy}</p>
           ) : null}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             {primaryCta?.label && primaryCta.href ? (
-              <Button asChild>
+              <Button
+                asChild
+                className="bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--stamp)] hover:text-[var(--stamp-ink)]"
+              >
                 <Link href={primaryCta.href as "/"} data-cta="start-free">
                   {primaryCta.label}
                 </Link>
@@ -35,13 +41,13 @@ export function CTABand({
             ) : null}
             {secondaryCta?.label && secondaryCta.href ? (
               secondaryCta.href.startsWith("#") ? (
-                <Button asChild variant="secondary">
+                <Button asChild variant="darkGhost">
                   <a href={secondaryCta.href} data-cta="try-demo">
                     {secondaryCta.label}
                   </a>
                 </Button>
               ) : (
-                <Button asChild variant="secondary">
+                <Button asChild variant="darkGhost">
                   <Link href={secondaryCta.href as "/"} data-cta="try-demo">
                     {secondaryCta.label}
                   </Link>

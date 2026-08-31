@@ -33,7 +33,7 @@ export function LoginForm({
           <Label htmlFor="password">{t("password")}</Label>
           <Link
             href="/forgot-password"
-            className="text-xs font-medium text-[var(--blue)] hover:underline"
+            className="text-xs font-medium text-[var(--stamp)] hover:underline"
           >
             {t("forgotPassword")}
           </Link>
@@ -48,7 +48,7 @@ export function LoginForm({
       </div>
       {state?.error ? <p className="text-sm text-[var(--unknown)]">{t("errorInvalid")}</p> : null}
       {showDemoHint ? (
-        <p className="rounded-lg bg-[var(--blue)]/5 px-3 py-2 text-xs text-[var(--muted)]">
+        <p className="rounded-lg bg-[var(--stamp)]/5 px-3 py-2 text-xs text-[var(--muted)]">
           {t("demoHint", { email: DEMO_USER_EMAIL, password: DEMO_USER_PASSWORD })}
         </p>
       ) : null}

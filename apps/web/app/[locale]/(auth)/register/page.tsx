@@ -20,7 +20,7 @@ export default async function RegisterPage({ params }: Props) {
         <Link
           href="/login"
           locale={locale}
-          className="font-medium text-[var(--blue)] hover:underline"
+          className="font-medium text-[var(--stamp)] hover:underline"
         >
           {t("signIn")}
         </Link>

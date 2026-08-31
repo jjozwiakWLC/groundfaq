@@ -89,15 +89,15 @@ export default async function BlogPostPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <article className="border-b border-[var(--border)] bg-[var(--bg)]">
+      <article className="border-b border-[var(--ink)] bg-[var(--paper)]">
         <header className="mx-auto max-w-3xl px-5 py-16">
           <Link
             href="/blog"
-            className="text-sm font-semibold text-[var(--blue)] hover:underline"
+            className="font-mono text-[12px] uppercase tracking-[0.1em] text-[var(--stamp)] hover:underline"
           >
             ← {t("backToIndex")}
           </Link>
-          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
             {published ? (
               <time dateTime={post.publishedAt ?? undefined}>
                 {t("publishedOn", { date: published })}
@@ -118,9 +118,9 @@ export default async function BlogPostPage({ params }: Props) {
       {toc.length > 1 ? (
         <nav
           aria-label={t("toc")}
-          className="mx-auto max-w-3xl border-b border-[var(--border)] px-5 py-6"
+          className="mx-auto max-w-3xl border-b border-[var(--ink)] px-5 py-6"
         >
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+          <p className="kicker">
             {t("toc")}
           </p>
           <ol className="mt-3 space-y-2 text-sm">
@@ -128,7 +128,7 @@ export default async function BlogPostPage({ params }: Props) {
               <li key={item.id}>
                 <a
                   href={`#${item.id}`}
-                  className="font-medium text-[var(--blue)] hover:underline"
+                  className="font-medium text-[var(--stamp)] hover:underline"
                 >
                   {item.text}
                 </a>
@@ -141,7 +141,7 @@ export default async function BlogPostPage({ params }: Props) {
       {html.trim() ? <Prose html={html} /> : null}
 
       {related.length > 0 ? (
-        <section className="border-t border-[var(--border)] bg-[var(--surface)]">
+        <section className="border-t border-[var(--ink)] bg-[var(--paper-deep)]">
           <div className="mx-auto max-w-3xl px-5 py-12">
             <h2 className="font-display text-xl tracking-tight text-[var(--ink)]">
               {t("related")}
@@ -151,7 +151,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <li key={item.id}>
                   <Link
                     href={`/blog/${item.slug}` as "/"}
-                    className="font-semibold text-[var(--blue)] hover:underline"
+                    className="font-semibold text-[var(--stamp)] hover:underline"
                   >
                     {item.title}
                   </Link>

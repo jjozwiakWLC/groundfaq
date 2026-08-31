@@ -76,17 +76,17 @@ export default async function SourceDetailPage({ params }: Props) {
       <div>
         <Link
           href="/dashboard/sources"
-          className="text-sm font-medium text-slate-600 transition hover:text-slate-900"
+          className="text-sm font-medium text-[var(--muted)] transition hover:text-[var(--ink)]"
         >
           {t("backToList")}
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="truncate font-display text-2xl font-semibold text-slate-900">
+            <h1 className="truncate font-display text-2xl font-semibold text-[var(--ink)]">
               {t("pagesTitle")}
             </h1>
-            <p className="mt-1 truncate text-sm text-slate-600">{seedLabel}</p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 truncate text-sm text-[var(--muted)]">{seedLabel}</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">
               {t("pagesCount", { count: pages.length })}
               {source.lastCrawledAt
                 ? ` · ${t("lastCrawled")}: ${source.lastCrawledAt.toLocaleString(locale)}`
@@ -100,19 +100,19 @@ export default async function SourceDetailPage({ params }: Props) {
             ) : null}
           </div>
         </div>
-        <p className="mt-2 text-sm text-slate-600">{t("pagesDescription")}</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">{t("pagesDescription")}</p>
       </div>
 
       {pages.length === 0 ? (
-        <p className="rounded-lg border border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">
+        <p className="rounded-lg border border-[var(--rule)] bg-[var(--surface)] px-4 py-6 text-sm text-[var(--muted)]">
           {source.status === "pending" || source.status === "crawling"
             ? t("pagesIndexing")
             : t("pagesEmpty")}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--surface)]">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-[var(--rule)] bg-[var(--paper-deep)] text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
               <tr>
                 <th className="px-4 py-3">{t("colTitle")}</th>
                 <th className="px-4 py-3">{t("colUrl")}</th>
@@ -122,22 +122,22 @@ export default async function SourceDetailPage({ params }: Props) {
             <tbody className="divide-y divide-slate-100">
               {pages.map((page) => (
                 <tr key={page.id} className="align-top">
-                  <td className="px-4 py-3 font-medium text-slate-900">{page.title}</td>
-                  <td className="px-4 py-3 text-slate-600">
+                  <td className="px-4 py-3 font-medium text-[var(--ink)]">{page.title}</td>
+                  <td className="px-4 py-3 text-[var(--muted)]">
                     {page.url ? (
                       <a
                         href={page.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="break-all text-[var(--blue)] hover:underline"
+                        className="break-all text-[var(--stamp)] hover:underline"
                       >
                         {page.url}
                       </a>
                     ) : (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-[var(--muted)]">—</span>
                     )}
                   </td>
-                  <td className="hidden px-4 py-3 text-slate-500 sm:table-cell">
+                  <td className="hidden px-4 py-3 text-[var(--muted)] sm:table-cell">
                     {page.chunkCount}
                   </td>
                 </tr>

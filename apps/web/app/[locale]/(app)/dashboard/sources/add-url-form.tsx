@@ -51,12 +51,12 @@ export function AddUrlForm({ agentId, placeholder, submitLabel, errorLabel }: Pr
           value={url}
           onChange={(event) => setUrl(event.target.value)}
           placeholder={placeholder}
-          className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none"
+          className="min-w-0 flex-1 rounded-lg border border-[var(--rule)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
         />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-50"
+          className="rounded-lg bg-[var(--ink)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--stamp)] disabled:opacity-50"
         >
           {submitLabel}
         </button>

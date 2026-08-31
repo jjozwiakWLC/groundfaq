@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/routing";
 import { auth, signOut } from "@/lib/auth";
 import { getDashboardContext } from "@/lib/dashboard-context";
+import { BrandMark } from "@/components/site/BrandMark";
 
 type Props = {
   children: React.ReactNode;
@@ -23,18 +24,13 @@ export default async function AppLayout({ children, params }: Props) {
   const planLabel = ctx?.plan ? ctx.plan.charAt(0).toUpperCase() + ctx.plan.slice(1) : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5">
+    <div className="flex min-h-screen flex-col bg-[var(--paper)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--ink)] bg-[var(--paper)]/92 backdrop-blur-[2px]">
+        <div className="frame flex h-14 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href={ctx?.onboardingCompletedAt ? "/dashboard" : "/onboarding"}
-              className="font-display shrink-0 text-lg font-semibold tracking-tight text-[var(--ink)]"
-            >
-              GroundFAQ
-            </Link>
+            <BrandMark href={ctx?.onboardingCompletedAt ? "/dashboard" : "/onboarding"} />
             {ctx?.tenantName ? (
-              <span className="hidden min-w-0 truncate rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted)] sm:inline">
+              <span className="hidden min-w-0 truncate border border-[var(--rule)] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)] sm:inline">
                 {ctx.tenantName}
               </span>
             ) : null}
@@ -43,19 +39,19 @@ export default async function AppLayout({ children, params }: Props) {
           <nav className="flex items-center gap-1 sm:gap-2">
             <Link
               href="/contact"
-              className="hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-[var(--muted)] transition hover:bg-black/[0.03] hover:text-[var(--ink)] sm:inline"
+              className="hidden px-2.5 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--ink)] sm:inline"
             >
               {tApp("help")}
             </Link>
             <Link
               href="/pricing"
-              className="hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-[var(--muted)] transition hover:bg-black/[0.03] hover:text-[var(--ink)] md:inline"
+              className="hidden px-2.5 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--ink)] md:inline"
             >
               {tApp("pricing")}
             </Link>
-            <div className="ml-1 flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--bg)] py-1 pl-1 pr-3">
+            <div className="ml-1 flex items-center gap-2.5 border border-[var(--rule)] bg-[var(--surface)] py-1 pl-1 pr-3">
               <span
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ink)] text-[11px] font-semibold text-white"
+                className="flex h-7 w-7 items-center justify-center bg-[var(--ink)] font-mono text-[11px] font-semibold text-[var(--paper)]"
                 aria-hidden
               >
                 {initialsFromEmail(email)}
@@ -65,7 +61,7 @@ export default async function AppLayout({ children, params }: Props) {
                   {email}
                 </p>
                 {planLabel ? (
-                  <p className="text-[11px] text-[var(--muted)]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
                     {tApp("plan", { plan: planLabel })}
                   </p>
                 ) : null}
@@ -79,7 +75,7 @@ export default async function AppLayout({ children, params }: Props) {
             >
               <button
                 type="submit"
-                className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-[var(--muted)] transition hover:bg-black/[0.03] hover:text-[var(--ink)]"
+                className="px-2.5 py-1.5 text-sm text-[var(--muted)] transition hover:text-[var(--ink)]"
               >
                 {t("signOut")}
               </button>
@@ -88,10 +84,10 @@ export default async function AppLayout({ children, params }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 md:py-10">{children}</main>
+      <main className="frame flex-1 py-8 md:py-10">{children}</main>
 
-      <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-6 text-sm text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
+      <footer className="mt-auto border-t border-[var(--ink)] bg-[var(--paper-deep)]">
+        <div className="frame flex flex-col gap-3 py-6 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} GroundFAQ</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/" className="transition hover:text-[var(--ink)]">

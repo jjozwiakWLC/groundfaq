@@ -6,7 +6,9 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import type { Locale } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "./BrandMark";
 import { cn } from "@/lib/utils";
+
 type NavItem = {
   label?: string | null;
   href?: string | null;
@@ -42,16 +44,11 @@ export function SiteHeaderClient({
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
-          <Link
-            href="/"
-            className="font-display text-lg font-semibold tracking-tight text-[var(--ink)]"
-          >
-            {brandName}
-          </Link>
+      <header className="sticky top-0 z-50 border-b border-[var(--ink)] bg-[var(--paper)]/92 backdrop-blur-[2px]">
+        <div className="frame flex items-center justify-between gap-4 py-3">
+          <BrandMark name={brandName} />
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
             {nav.map((item) =>
               item.children && item.children.length > 0 ? (
                 <NavDropdown key={item.label ?? item.href} item={item} />
@@ -59,7 +56,7 @@ export function SiteHeaderClient({
                 <Link
                   key={item.href ?? item.label}
                   href={(item.href ?? "/") as "/"}
-                  className="rounded-lg px-3 py-2 text-sm text-[var(--muted)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+                  className="px-3 py-2 text-[13px] text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
                 >
                   {item.label}
                 </Link>
@@ -67,7 +64,7 @@ export function SiteHeaderClient({
             )}
           </nav>
 
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden items-center gap-4 lg:flex">
             {isLoggedIn ? (
               <Button asChild size="sm">
                 <Link href="/dashboard">{t("dashboard")}</Link>
@@ -76,7 +73,7 @@ export function SiteHeaderClient({
               <>
                 <Link
                   href="/login"
-                  className="text-sm text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+                  className="text-[13px] text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
                 >
                   {t("login")}
                 </Link>
@@ -89,7 +86,7 @@ export function SiteHeaderClient({
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--ink)] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center border border-[var(--ink)] text-[var(--ink)] lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -104,16 +101,16 @@ export function SiteHeaderClient({
         <div className="fixed inset-0 z-40 lg:hidden" id="mobile-nav">
           <button
             type="button"
-            className="absolute inset-0 bg-black/20"
+            className="absolute inset-0 bg-[var(--ink)]/30"
             aria-label="Close menu"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-[var(--surface)] shadow-xl">
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
-              <span className="font-display font-semibold text-[var(--ink)]">{brandName}</span>
+          <div className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col border-l border-[var(--ink)] bg-[var(--paper)]">
+            <div className="flex items-center justify-between border-b border-[var(--ink)] px-5 py-4">
+              <BrandMark name={brandName} />
               <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)]"
+                className="inline-flex h-9 w-9 items-center justify-center border border-[var(--ink)]"
                 aria-label="Close menu"
                 onClick={() => setOpen(false)}
               >
@@ -127,7 +124,7 @@ export function SiteHeaderClient({
                 ))}
               </ul>
             </nav>
-            <div className="space-y-4 border-t border-[var(--border)] px-5 py-5">
+            <div className="space-y-3 border-t border-[var(--ink)] px-5 py-5">
               {isLoggedIn ? (
                 <Button asChild className="w-full">
                   <Link href="/dashboard" onClick={() => setOpen(false)}>
@@ -167,20 +164,20 @@ function NavDropdown({ item }: { item: NavItem }) {
     >
       <button
         type="button"
-        className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-[var(--muted)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+        className="inline-flex items-center gap-1 px-3 py-2 text-[13px] text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
         {item.label}
-        <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
       </button>
       {open ? (
-        <div className="absolute left-0 top-full z-50 min-w-[12rem] rounded-xl border border-[var(--border)] bg-[var(--surface)] py-1 shadow-lg">
+        <div className="absolute left-0 top-full z-50 min-w-[12rem] border border-[var(--ink)] bg-[var(--paper)] py-1">
           {(item.children ?? []).map((child) => (
             <Link
               key={child.href ?? child.label}
               href={(child.href ?? "/") as "/"}
-              className="block px-4 py-2 text-sm text-[var(--muted)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+              className="block px-4 py-2 text-[13px] text-[var(--muted)] transition-colors hover:bg-[var(--paper-deep)] hover:text-[var(--ink)]"
             >
               {child.label}
             </Link>
@@ -206,7 +203,7 @@ function MobileNavItem({
       <li>
         <Link
           href={(item.href ?? "/") as "/"}
-          className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--bg)]"
+          className="block px-3 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper-deep)]"
           onClick={onNavigate}
         >
           {item.label}
@@ -219,7 +216,7 @@ function MobileNavItem({
     <li>
       <button
         type="button"
-        className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--bg)]"
+        className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--paper-deep)]"
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
       >
@@ -227,12 +224,12 @@ function MobileNavItem({
         <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")} />
       </button>
       {expanded ? (
-        <ul className="ml-3 mt-1 space-y-1 border-l border-[var(--border)] pl-3">
+        <ul className="ml-3 mt-1 space-y-1 border-l border-[var(--rule)] pl-3">
           {(item.children ?? []).map((child) => (
             <li key={child.href ?? child.label}>
               <Link
                 href={(child.href ?? "/") as "/"}
-                className="block rounded-lg px-3 py-2 text-sm text-[var(--muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+                className="block px-3 py-2 text-sm text-[var(--muted)] hover:bg-[var(--paper-deep)] hover:text-[var(--ink)]"
                 onClick={onNavigate}
               >
                 {child.label}
