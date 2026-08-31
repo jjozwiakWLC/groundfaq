@@ -17,9 +17,9 @@ type ChatMessage = {
 };
 
 const STATUS_CLASS: Record<"confirmed" | "partial" | "unknown", string> = {
-  confirmed: "text-[var(--blue)]",
-  partial: "text-[var(--partial)]",
-  unknown: "text-[var(--unknown)]",
+  confirmed: "stamp stamp-confirmed",
+  partial: "stamp stamp-partial",
+  unknown: "stamp stamp-unknown",
 };
 
 export function OnboardingChatPreview({
@@ -131,14 +131,12 @@ export function OnboardingChatPreview({
   const chips = replyChips.length > 0 ? replyChips : !userSpoke ? idleChips : [];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-      <header className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-        <span className="font-display text-sm font-semibold tracking-tight text-[var(--ink)]">
+    <div className="panel overflow-hidden">
+      <header className="flex items-center justify-between border-b border-[var(--rule)] bg-[var(--paper-deep)] px-4 py-3">
+        <span className="font-display text-sm tracking-tight text-[var(--ink)]">
           {brandName}
         </span>
-        <span className="rounded-full bg-[var(--blue)]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--blue)]">
-          {t("liveBadge")}
-        </span>
+        <span className="stamp">{t("liveBadge")}</span>
       </header>
 
       <div
@@ -149,16 +147,16 @@ export function OnboardingChatPreview({
           <div
             key={`${m.role}-${i}`}
             className={cn(
-              "max-w-[92%] rounded-xl px-3 py-2 text-sm leading-relaxed",
+              "max-w-[92%] px-3 py-2 text-sm leading-relaxed",
               m.role === "user"
-                ? "ml-auto bg-[var(--blue)] text-[var(--blue-ink)]"
-                : "mr-auto border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
+                ? "ml-auto border border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                : "mr-auto border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]"
             )}
           >
             {m.role === "assistant" && m.status ? (
               <span
                 className={cn(
-                  "mb-1 block text-[10px] font-semibold uppercase tracking-wide",
+                  "mb-2 inline-flex",
                   STATUS_CLASS[m.status]
                 )}
               >
@@ -189,7 +187,7 @@ export function OnboardingChatPreview({
               type="button"
               disabled={loading}
               onClick={() => void sendMessage(q)}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-left text-xs text-[var(--ink)] transition hover:border-[var(--blue)] hover:text-[var(--blue)] disabled:opacity-50"
+              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-left text-xs text-[var(--ink)] transition hover:border-[var(--stamp)] hover:text-[var(--stamp)] disabled:opacity-50"
             >
               {q}
             </button>

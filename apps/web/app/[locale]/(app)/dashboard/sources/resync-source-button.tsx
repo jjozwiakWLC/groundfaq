@@ -21,7 +21,7 @@ export function ResyncSourceButton({
       <button
         type="button"
         disabled={pending}
-        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+        className="rounded-lg border border-[var(--rule)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] transition hover:bg-[var(--paper-deep)] disabled:opacity-60"
         onClick={() => {
           setError(null);
           startTransition(async () => {

@@ -24,7 +24,7 @@ export function SourcesDisclosure({
                 href={c.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[var(--blue)] underline-offset-2 hover:underline"
+                className="text-[var(--stamp)] underline-offset-2 hover:underline"
               >
                 {c.title}
               </a>

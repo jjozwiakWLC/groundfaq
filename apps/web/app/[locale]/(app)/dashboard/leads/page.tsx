@@ -28,18 +28,18 @@ export default async function LeadsPage({ params }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t("title")}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t("description")}</p>
+        <h1 className="text-2xl font-semibold text-[var(--ink)]">{t("title")}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">{t("description")}</p>
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-slate-500">{t("empty")}</p>
+        <p className="text-sm text-[var(--muted)]">{t("empty")}</p>
       ) : (
-        <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-[var(--rule)] rounded-lg border border-[var(--rule)] bg-[var(--surface)]">
           {rows.map((lead) => (
             <li key={lead.id} className="space-y-1 px-4 py-3">
-              <p className="text-sm font-medium text-slate-900">{lead.summary}</p>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+              <p className="text-sm font-medium text-[var(--ink)]">{lead.summary}</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
                 {lead.email ? <span>{lead.email}</span> : null}
                 {lead.phone ? <span>{lead.phone}</span> : null}
                 <span>{lead.createdAt.toLocaleString(locale)}</span>
@@ -52,7 +52,7 @@ export default async function LeadsPage({ params }: Props) {
                   </Link>
                 ) : null}
               </div>
-              {lead.note ? <p className="text-sm text-slate-600">{lead.note}</p> : null}
+              {lead.note ? <p className="text-sm text-[var(--muted)]">{lead.note}</p> : null}
             </li>
           ))}
         </ul>

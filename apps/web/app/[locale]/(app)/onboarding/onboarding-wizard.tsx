@@ -183,7 +183,7 @@ export function OnboardingWizard({
         <div className="border-b border-[var(--border)] bg-[linear-gradient(180deg,#fff_0%,#f7f8fa_100%)] px-5 py-5 sm:px-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="max-w-xl space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--blue)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--stamp)]">
                 {t("eyebrow")}
               </p>
               <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
@@ -217,7 +217,7 @@ export function OnboardingWizard({
                   key={key}
                   className={`relative rounded-xl border px-3 py-2.5 transition ${
                     state === "current"
-                      ? "border-[var(--blue)] bg-[var(--blue)]/[0.06]"
+                      ? "border-[var(--stamp)] bg-[var(--stamp)]/[0.06]"
                       : state === "done"
                         ? "border-emerald-200 bg-emerald-50/70"
                         : "border-[var(--border)] bg-[var(--surface)]"
@@ -227,7 +227,7 @@ export function OnboardingWizard({
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                         state === "current"
-                          ? "bg-[var(--blue)] text-white"
+                          ? "bg-[var(--stamp)] text-white"
                           : state === "done"
                             ? "bg-emerald-600 text-white"
                             : "bg-[var(--bg)] text-[var(--muted)]"
@@ -250,7 +250,7 @@ export function OnboardingWizard({
 
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[var(--bg)]">
             <div
-              className="h-full rounded-full bg-[var(--blue)] transition-all duration-500 ease-out"
+              className="h-full rounded-full bg-[var(--stamp)] transition-all duration-500 ease-out"
               style={{ width: `${(stepIndex / STEPS.length) * 100}%` }}
             />
           </div>
@@ -298,8 +298,8 @@ export function OnboardingWizard({
                         onClick={() => setSelectedPaidPlan(paidPlan)}
                         className={`rounded-xl border p-4 text-left transition ${
                           selected
-                            ? "border-[var(--blue)] bg-[var(--blue)]/[0.05] ring-2 ring-[var(--blue)]/30"
-                            : "border-[var(--border)] bg-[var(--bg)] hover:border-slate-300"
+                            ? "border-[var(--stamp)] bg-[var(--stamp)]/[0.05] ring-2 ring-[var(--stamp)]/30"
+                            : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--rule)]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -308,7 +308,7 @@ export function OnboardingWizard({
                               {t(`plans.${paidPlan}.name`)}
                             </p>
                             {paidPlan === "growth" ? (
-                              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--blue)]">
+                              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--stamp)]">
                                 {t("plans.growth.badge")}
                               </p>
                             ) : null}
@@ -316,13 +316,13 @@ export function OnboardingWizard({
                           <span
                             className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                               selected
-                                ? "border-[var(--blue)] bg-[var(--blue)]"
-                                : "border-slate-300 bg-white"
+                                ? "border-[var(--stamp)] bg-[var(--stamp)]"
+                                : "border-[var(--rule)] bg-[var(--surface)]"
                             }`}
                             aria-hidden
                           >
                             {selected ? (
-                              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--surface)]" />
                             ) : null}
                           </span>
                         </div>
@@ -477,7 +477,7 @@ export function OnboardingWizard({
             </p>
             <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--muted)]">
               <li className="flex gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--blue)]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--stamp)]" />
                 <span>{t(`tips.${step}`)}</span>
               </li>
               <li className="flex gap-2">
@@ -523,8 +523,8 @@ function StatusBlock({
     return (
       <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3">
         <p className="text-sm font-medium text-[var(--ink)]">{crawling}</p>
-        <div className="h-2 overflow-hidden rounded-full bg-white">
-          <div className="h-full w-2/3 animate-pulse rounded-full bg-[var(--blue)]" />
+        <div className="h-2 overflow-hidden rounded-full bg-[var(--surface)]">
+          <div className="h-full w-2/3 animate-pulse rounded-full bg-[var(--stamp)]" />
         </div>
       </div>
     );

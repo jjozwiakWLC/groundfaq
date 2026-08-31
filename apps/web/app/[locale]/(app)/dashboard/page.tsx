@@ -41,25 +41,28 @@ export default async function DashboardPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       {sessionId ? <BillingSync sessionId={sessionId} /> : null}
-      <h1 className="text-2xl font-semibold text-slate-900">{t("title")}</h1>
+      <div>
+        <p className="kicker">Desk · Overview</p>
+        <h1 className="display mt-2 text-3xl">{t("title")}</h1>
+      </div>
 
       {billing === "success" ? (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+        <div className="border border-[var(--forest)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--forest)]">
           {tBilling("success")}
         </div>
       ) : null}
       {billing === "cancelled" ? (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        <div className="border border-[var(--rule)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
           {tBilling("cancelled")}
         </div>
       ) : null}
 
       {level !== "ok" ? (
         <div
-          className={`rounded-lg border px-4 py-3 text-sm ${
+          className={`border px-4 py-3 text-sm ${
             level === "limit"
-              ? "border-rose-200 bg-rose-50 text-rose-900"
-              : "border-amber-200 bg-amber-50 text-amber-950"
+              ? "border-[var(--unknown)] bg-[var(--surface)] text-[var(--unknown)]"
+              : "border-[var(--ochre)] bg-[var(--surface)] text-[var(--ochre)]"
           }`}
           role="status"
         >
@@ -68,48 +71,44 @@ export default async function DashboardPage({ params, searchParams }: Props) {
       ) : null}
 
       <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{t("tenant")}</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-900">{ctx.tenantName}</dd>
+        <div className="panel p-4">
+          <dt className="kicker">{t("tenant")}</dt>
+          <dd className="mt-2 font-display text-2xl tracking-tight">{ctx.tenantName}</dd>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{t("agent")}</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-900">{ctx.agentName}</dd>
+        <div className="panel p-4">
+          <dt className="kicker">{t("agent")}</dt>
+          <dd className="mt-2 font-display text-2xl tracking-tight">{ctx.agentName}</dd>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4 sm:col-span-2">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{t("widgetKey")}</dt>
-          <dd className="mt-1 break-all font-mono text-sm text-slate-700">{ctx.widgetKey}</dd>
+        <div className="panel p-4 sm:col-span-2">
+          <dt className="kicker">{t("widgetKey")}</dt>
+          <dd className="mt-2 break-all font-mono text-sm">{ctx.widgetKey}</dd>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4 sm:col-span-2">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            {tBilling("plan")}
-          </dt>
-          <dd className="mt-1 text-lg font-semibold capitalize text-slate-900">
+        <div className="panel p-4 sm:col-span-2">
+          <dt className="kicker">{tBilling("plan")}</dt>
+          <dd className="mt-2 font-display text-2xl capitalize tracking-tight">
             {tBilling(`plans.${plan}`)}
           </dd>
           <div className="mt-4">
             <BillingActions plan={plan} hasCustomer={Boolean(tenant?.stripeCustomerId)} />
           </div>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4 sm:col-span-2">
-          <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            {tUsage("title")}
-          </dt>
-          <dd className="mt-2">
-            <p className="text-sm text-slate-700">
+        <div className="panel p-4 sm:col-span-2">
+          <dt className="kicker">{tUsage("title")}</dt>
+          <dd className="mt-3">
+            <p className="text-sm text-[var(--muted)]">
               {limit === null
                 ? tUsage("unlimited", { used })
                 : tUsage("description", { used, limit })}
             </p>
             {limit !== null ? (
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-3 h-1.5 overflow-hidden bg-[var(--paper-deep)]">
                 <div
-                  className={`h-full rounded-full transition-all ${
+                  className={`h-full transition-all ${
                     level === "limit"
-                      ? "bg-rose-500"
+                      ? "bg-[var(--unknown)]"
                       : level === "warn"
-                        ? "bg-amber-500"
-                        : "bg-blue-600"
+                        ? "bg-[var(--ochre)]"
+                        : "bg-[var(--ink)]"
                   }`}
                   style={{ width: `${percent}%` }}
                 />
@@ -120,9 +119,9 @@ export default async function DashboardPage({ params, searchParams }: Props) {
       </dl>
 
       {ctx.widgetKey ? (
-        <section className="rounded-lg border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">{t("installTitle")}</h2>
-          <p className="mt-2 text-sm text-slate-600">{t("installDescription")}</p>
+        <section className="panel p-6">
+          <h2 className="font-display text-2xl tracking-tight">{t("installTitle")}</h2>
+          <p className="mt-2 text-sm text-[var(--muted)]">{t("installDescription")}</p>
           <div className="mt-4">
             <WidgetInstallSnippet
               appUrl={appUrl}

@@ -1,45 +1,163 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --ink: #0c0f0c;
-  --muted: #5c6470;
-  --border: #e5e7eb;
-  --blue: #2563eb;
-  --blue-ink: #ffffff;
-  --partial: #f59e0b;
-  --unknown: #fb7185;
-  --font-sans: "DM Sans Variable", "DM Sans", "Segoe UI", sans-serif;
-  --font-display: "Fraunces Variable", Fraunces, Georgia, serif;
+    --paper: #f2ece0;
+    --paper-deep: #e6dcc8;
+    --surface: #faf6ee;
+    --ink: #1c1610;
+    --muted: #6a5f52;
+    --rule: #c9bda8;
+    --stamp: #b42318;
+    --stamp-ink: #fff8f0;
+    --forest: #1f4d3a;
+    --ochre: #9a6b16;
+    --unknown: #9f1239;
+    --font-sans: var(--font-plex-sans), "IBM Plex Sans", "Segoe UI", sans-serif;
+    --font-display: var(--font-newsreader), Newsreader, "Iowan Old Style", Georgia, serif;
+    --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Legacy aliases — auth shell still references dark tokens */
-  --bg-dark: #07080a;
-  --surface-dark: #111318;
-  --muted-on-dark: #9aa3ad;
-  --bg-light: var(--bg);
-  --border-light: var(--border);
-  --muted-on-light: var(--muted);
+    --bg: var(--paper);
+    --border: var(--rule);
+    --blue: var(--stamp);
+    --blue-ink: var(--stamp-ink);
+    --partial: var(--ochre);
 
-  --background: var(--bg);
-  --foreground: var(--ink);
+    --bg-dark: #1c1610;
+    --surface-dark: #2a221b;
+    --muted-on-dark: #c9bda8;
+    --bg-light: var(--paper);
+    --border-light: var(--rule);
+    --muted-on-light: var(--muted);
+
+    --background: var(--paper);
+    --foreground: var(--ink);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-ink: var(--ink);
-  --color-blue: var(--blue);
-  --font-sans: var(--font-sans);
-  --font-display: var(--font-display);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-ink: var(--ink);
+    --color-blue: var(--stamp);
+    --font-sans: var(--font-sans);
+    --font-display: var(--font-display);
+    --font-mono: var(--font-mono);
+}
+
+html {
+    background: var(--paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+    background-color: var(--paper);
+    background-image:
+        radial-gradient(ellipse 120% 80% at 0% 0%, rgba(180, 35, 24, 0.05), transparent 46%),
+        linear-gradient(180deg, rgba(28, 22, 16, 0.03), transparent 28%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" 1, "kern" 1;
+}
+
+::selection {
+    background: rgba(180, 35, 24, 0.18);
+    color: var(--ink);
+}
+
+:focus-visible {
+    outline: 2px solid var(--stamp);
+    outline-offset: 2px;
 }
 
 .font-display {
-  font-family: var(--font-display);
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+}
+
+.font-mono {
+    font-family: var(--font-mono);
+}
+
+.frame {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+
+.kicker {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--stamp);
+}
+
+.display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    color: var(--ink);
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    box-shadow: 3px 3px 0 rgba(28, 22, 16, 0.06);
+}
+
+.panel-ink {
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+}
+
+.rule {
+    height: 1px;
+    background: var(--rule);
+}
+
+.stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.45rem;
+    border: 1.5px solid currentColor;
+    color: var(--stamp);
+}
+
+.stamp-confirmed {
+    color: var(--forest);
+}
+
+.stamp-partial {
+    color: var(--ochre);
+}
+
+.stamp-unknown {
+    color: var(--unknown);
+}
+
+.cite {
+    font-family: var(--font-mono);
+    font-size: 0.72em;
+    font-weight: 500;
+    color: var(--stamp);
+    vertical-align: super;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

@@ -11,8 +11,6 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^5.3.0",
-    "@fontsource-variable/fraunces": "^5.3.0",
     "@groundfaq/answer-engine": "workspace:*",
     "@groundfaq/db": "workspace:*",
     "@payloadcms/db-postgres": "^3.86.0",

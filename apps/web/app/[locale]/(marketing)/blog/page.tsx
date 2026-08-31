@@ -37,27 +37,26 @@ export default async function BlogIndexPage({ params }: Props) {
   ]);
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-16">
+    <main className="frame py-16">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-[var(--ink)] md:text-4xl">
-          {t("title")}
-        </h1>
+        <p className="kicker">Field notes</p>
+        <h1 className="display mt-3 text-4xl md:text-5xl">{t("title")}</h1>
         <p className="mt-3 max-w-2xl text-[var(--muted)]">{t("subtitle")}</p>
       </header>
 
-      <ul className="mt-12 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+      <ul className="mt-12 divide-y divide-[var(--rule)] border-y border-[var(--ink)]">
         {posts.map((post) => {
           const published = formatDate(post.publishedAt, locale);
 
           return (
             <li key={post.id} className="py-8">
               {published ? (
-                <time className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
+                <time className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
                   {published}
                 </time>
               ) : null}
-              <h2 className="mt-2 font-display text-xl tracking-tight text-[var(--ink)]">
-                <Link href={`/blog/${post.slug}` as "/"} className="hover:text-[var(--blue)]">
+              <h2 className="mt-2 font-display text-2xl tracking-tight text-[var(--ink)]">
+                <Link href={`/blog/${post.slug}` as "/"} className="hover:text-[var(--stamp)]">
                   {post.title}
                 </Link>
               </h2>
@@ -68,7 +67,7 @@ export default async function BlogIndexPage({ params }: Props) {
               ) : null}
               <Link
                 href={`/blog/${post.slug}` as "/"}
-                className="mt-4 inline-block text-sm font-semibold text-[var(--blue)] hover:underline"
+                className="mt-4 inline-block font-mono text-[12px] uppercase tracking-[0.1em] text-[var(--stamp)] hover:underline"
               >
                 {t("readMore")} →
               </Link>

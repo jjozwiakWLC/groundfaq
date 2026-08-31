@@ -36,10 +36,10 @@ const DEFAULT_CHIPS = [
   "What are your support hours?",
 ];
 
-const STATUS_CLASS: Record<"confirmed" | "partial" | "unknown", string> = {
-  confirmed: "text-[var(--blue)]",
-  partial: "text-[var(--partial)]",
-  unknown: "text-[var(--unknown)]",
+const STAMP: Record<"confirmed" | "partial" | "unknown", string> = {
+  confirmed: "stamp stamp-confirmed",
+  partial: "stamp stamp-partial",
+  unknown: "stamp stamp-unknown",
 };
 
 export function HeroChatPreview({
@@ -171,31 +171,24 @@ export function HeroChatPreview({
 
   return (
     <div className="flex w-full flex-col overflow-hidden text-[var(--ink)]">
-      <header className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-        <span className="font-display text-sm font-semibold tracking-tight">GroundFAQ</span>
-        <span className="rounded-full bg-[var(--blue)]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--blue)]">
-          Live demo
-        </span>
+      <header className="flex items-center justify-between border-b border-[var(--rule)] bg-[var(--paper-deep)] px-4 py-3">
+        <span className="font-display text-sm tracking-tight">GroundFAQ</span>
+        <span className="stamp">Live demo</span>
       </header>
 
-      <div className="flex max-h-72 flex-col gap-3 overflow-y-auto bg-[var(--bg)] px-4 py-4" aria-live="polite">
+      <div className="flex max-h-72 flex-col gap-3 overflow-y-auto bg-[var(--paper)] px-4 py-4" aria-live="polite">
         {messages.map((m, i) => (
           <div
             key={`${m.role}-${i}`}
             className={cn(
-              "max-w-[92%] rounded-xl px-3 py-2 text-sm leading-relaxed",
+              "max-w-[92%] px-3 py-2 text-sm leading-relaxed",
               m.role === "user"
-                ? "ml-auto bg-[var(--blue)] text-[var(--blue-ink)]"
-                : "mr-auto border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
+                ? "ml-auto border border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                : "mr-auto border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]"
             )}
           >
             {m.role === "assistant" && m.status ? (
-              <span
-                className={cn(
-                  "mb-1 block text-[10px] font-semibold uppercase tracking-wide",
-                  STATUS_CLASS[m.status]
-                )}
-              >
+              <span className={cn("mb-2 inline-flex", STAMP[m.status])}>
                 {statusLabel(m.status)}
               </span>
             ) : null}
@@ -209,21 +202,21 @@ export function HeroChatPreview({
           </div>
         ))}
         {loading ? (
-          <div className="mr-auto max-w-[92%] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--muted)]">
-            …
+          <div className="mr-auto max-w-[92%] border border-[var(--rule)] bg-[var(--surface)] px-3 py-2 font-mono text-xs text-[var(--muted)]">
+            Composing from sources…
           </div>
         ) : null}
       </div>
 
       {chips.length > 0 ? (
-        <div className="flex flex-wrap gap-2 border-t border-[var(--border)] bg-[var(--bg)] px-4 py-2">
+        <div className="flex flex-wrap gap-2 border-t border-[var(--rule)] bg-[var(--paper)] px-4 py-2">
           {chips.map((q) => (
             <button
               key={q}
               type="button"
               disabled={loading || limitHit}
               onClick={() => void sendMessage(q)}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-left text-xs text-[var(--ink)] transition hover:border-[var(--blue)] hover:text-[var(--blue)] disabled:opacity-50"
+              className="border border-[var(--rule)] bg-[var(--surface)] px-2.5 py-1 text-left text-xs text-[var(--ink)] transition hover:border-[var(--ink)] disabled:opacity-50"
             >
               {q}
             </button>
@@ -238,7 +231,7 @@ export function HeroChatPreview({
       ) : null}
 
       <form
-        className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
+        className="flex items-center gap-2 border-t border-[var(--rule)] bg-[var(--surface)] px-4 py-3"
         onSubmit={onSubmit}
       >
         <Input

@@ -46,15 +46,15 @@ export function UploadFileForm({ agentId, label, hint, errorLabel }: Props) {
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-slate-700">{label}</label>
+      <label className="block text-sm font-medium text-[var(--ink)]">{label}</label>
       <input
         type="file"
         accept=".pdf,.docx,.txt"
         disabled={pending}
         onChange={onChange}
-        className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200 disabled:opacity-50"
+        className="block w-full text-sm text-[var(--muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--paper-deep)] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[var(--ink)] hover:file:bg-slate-200 disabled:opacity-50"
       />
-      <p className="text-xs text-slate-500">{hint}</p>
+      <p className="text-xs text-[var(--muted)]">{hint}</p>
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
     </div>
   );

@@ -48,7 +48,7 @@ export default async function GapsPage({ params, searchParams }: Props) {
           {t("title")}
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">{t("description")}</p>
-        <p className="mt-3 text-xs font-medium text-[var(--blue)]">{t("salesHint")}</p>
+        <p className="mt-3 text-xs font-medium text-[var(--stamp)]">{t("salesHint")}</p>
       </div>
 
       <div className="flex gap-2">
@@ -85,7 +85,7 @@ export default async function GapsPage({ params, searchParams }: Props) {
           ) : null}
           <Link
             href="/dashboard/sources"
-            className="mt-4 inline-flex rounded-full bg-[var(--blue)] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1d4ed8]"
+            className="mt-4 inline-flex rounded-full bg-[var(--stamp)] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1d4ed8]"
           >
             {t("addSource")}
           </Link>
@@ -103,7 +103,7 @@ export default async function GapsPage({ params, searchParams }: Props) {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[var(--blue)]/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--blue)]">
+                      <span className="rounded-full bg-[var(--stamp)]/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--stamp)]">
                         {t("count", { count: gap.count })}
                       </span>
                       <span className="text-xs text-[var(--muted)]">

@@ -25,17 +25,17 @@ export function DashboardNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-wrap gap-1 border-b border-slate-200 pb-4">
+    <nav className="flex flex-wrap gap-x-1 gap-y-2 border-b border-[var(--ink)] pb-0">
       {links.map(({ href, key }) => {
         const active = isActive(pathname, href);
         return (
           <Link
             key={href}
             href={href}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+            className={`-mb-px border-b-2 px-3 py-2 text-sm transition ${
               active
-                ? "bg-slate-900 text-white"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                ? "border-[var(--stamp)] font-semibold text-[var(--ink)]"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             {t(key)}

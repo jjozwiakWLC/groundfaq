@@ -64,14 +64,14 @@ export default async function ConversationsPage({ params }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t("title")}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t("description")}</p>
+        <h1 className="text-2xl font-semibold text-[var(--ink)]">{t("title")}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">{t("description")}</p>
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-slate-500">{t("empty")}</p>
+        <p className="text-sm text-[var(--muted)]">{t("empty")}</p>
       ) : (
-        <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-[var(--rule)] rounded-lg border border-[var(--rule)] bg-[var(--surface)]">
           {rows.map((conversation) => {
             const status = latestStatusByConversation.get(conversation.id);
             const preview = latestUserPreview.get(conversation.id) ?? t("emptyPreview");
@@ -79,18 +79,18 @@ export default async function ConversationsPage({ params }: Props) {
               <li key={conversation.id}>
                 <Link
                   href={`/dashboard/conversations/${conversation.id}`}
-                  className="flex flex-col gap-2 px-4 py-3 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 px-4 py-3 transition hover:bg-[var(--paper-deep)] sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-900">{preview}</p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="truncate text-sm font-medium text-[var(--ink)]">{preview}</p>
+                    <p className="mt-1 text-xs text-[var(--muted)]">
                       {t("updated")}: {conversation.updatedAt.toLocaleString(locale)}
                     </p>
                   </div>
                   {status ? (
                     <StatusBadge status={status} labels={statusLabels} />
                   ) : (
-                    <span className="text-xs text-slate-400">{t("noReply")}</span>
+                    <span className="text-xs text-[var(--muted)]">{t("noReply")}</span>
                   )}
                 </Link>
               </li>

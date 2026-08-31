@@ -30,40 +30,44 @@ export function PageHero({
     reduce
       ? {}
       : {
-          initial: { opacity: 0, y: 16 },
+          initial: { opacity: 0, y: 12 },
           animate: { opacity: 1, y: 0 },
-          transition: { delay, duration: 0.55 },
+          transition: { delay, duration: 0.5 },
         };
 
   return (
-    <section className="relative overflow-hidden border-b border-[var(--border)]">
+    <section className="relative overflow-hidden border-b border-[var(--ink)]">
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_20%_10%,rgba(37,99,235,0.12),transparent_55%),radial-gradient(ellipse_70%_50%_at_90%_20%,rgba(245,158,11,0.08),transparent_50%),linear-gradient(180deg,#f7f9fc_0%,#fafafa_55%,#ffffff_100%)]"
+        className="pointer-events-none absolute inset-y-0 left-[max(0px,calc(50%-36rem))] hidden w-px bg-[var(--rule)] lg:block"
         aria-hidden
       />
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-2 lg:items-center lg:py-20">
+      <div className="frame relative grid gap-12 py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:py-24">
         <div>
-          <motion.div
-            {...fade(0)}
-            className="font-display text-4xl font-semibold tracking-tight text-[var(--ink)] md:text-5xl"
-          >
-            {brandName}
-          </motion.div>
+          <motion.p {...fade(0)} className="kicker">
+            Vol. 01 · {brandName}
+          </motion.p>
           {headline ? (
             <motion.h1
-              {...fade(0.1)}
-              className="mt-5 max-w-[24ch] font-display text-2xl font-medium leading-tight tracking-tight text-[var(--ink)] md:text-3xl"
+              {...fade(0.08)}
+              className="display mt-5 max-w-[16ch] text-[2.6rem] sm:text-5xl lg:text-[3.4rem]"
             >
               {headline}
             </motion.h1>
-          ) : null}
+          ) : (
+            <motion.h1 {...fade(0.08)} className="display mt-5 text-5xl">
+              {brandName}
+            </motion.h1>
+          )}
           {subcopy ? (
-            <motion.p {...fade(0.18)} className="mt-4 max-w-md text-base leading-relaxed text-[var(--muted)]">
+            <motion.p
+              {...fade(0.16)}
+              className="mt-6 max-w-[38rem] text-[1.05rem] leading-[1.55] text-[var(--muted)]"
+            >
               {subcopy}
             </motion.p>
           ) : null}
           {primaryCta?.label || secondaryCta?.label ? (
-            <motion.div {...fade(0.26)} className="mt-8 flex flex-wrap gap-3">
+            <motion.div {...fade(0.24)} className="mt-9 flex flex-wrap gap-3">
               {primaryCta?.label && primaryCta.href ? (
                 <Button asChild size="lg">
                   <Link href={primaryCta.href as "/"} data-cta="start-free">
@@ -89,19 +93,23 @@ export function PageHero({
             </motion.div>
           ) : null}
           {freemiumHint ? (
-            <motion.p {...fade(0.32)} className="mt-4 text-xs text-[var(--muted)]">
+            <motion.p {...fade(0.3)} className="mt-5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
               {freemiumHint}
             </motion.p>
           ) : null}
         </div>
 
         {chat ? (
-          <motion.div {...fade(0.34)} id="live-demo" className="scroll-mt-24">
-            <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]/90 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.35)] backdrop-blur-sm">
-              {chat}
+          <motion.div {...fade(0.2)} id="live-demo" className="scroll-mt-24">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <p className="kicker">Exhibit A · Live proof</p>
+              <span className="stamp stamp-confirmed">Cited</span>
             </div>
+            <div className="panel overflow-hidden">{chat}</div>
             {disclosure ? (
-              <p className="mt-3 text-sm text-[var(--muted)]">{disclosure}</p>
+              <p className="mt-3 font-mono text-[11px] leading-relaxed text-[var(--muted)]">
+                {disclosure}
+              </p>
             ) : null}
           </motion.div>
         ) : null}

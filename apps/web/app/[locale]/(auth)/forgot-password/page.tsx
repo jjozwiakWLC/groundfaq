@@ -16,7 +16,7 @@ export default async function ForgotPasswordPage({ params }: Props) {
         <ForgotPasswordForm locale={locale} />
       </div>
       <p className="mt-6 text-center text-sm text-[var(--muted)]">
-        <Link href="/login" locale={locale} className="font-medium text-[var(--blue)] hover:underline">
+        <Link href="/login" locale={locale} className="font-medium text-[var(--stamp)] hover:underline">
           {t("backToLogin")}
         </Link>
       </p>
